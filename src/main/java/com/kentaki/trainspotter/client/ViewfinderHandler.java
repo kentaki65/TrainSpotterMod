@@ -1,11 +1,8 @@
 package com.kentaki.trainspotter.client;
 
 import com.trainspotter.trainspotter.Tags;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.settings.KeyBinding;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -17,16 +14,13 @@ import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.AfSelection.*;
-import static com.kentaki.trainspotter.client.ViewfinderRenderer.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
-	private static final Minecraft mc = Minecraft.getMinecraft();
-
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
 	);
-	private static final KeyBinding TOGGLE_DRIVE_MODE = new KeyBinding(
+	private static final KeyBinding TOGGLE_DRIVE_MODE_KEY = new KeyBinding(
 		"toggle drive mode", Keyboard.KEY_R, Tags.MOD_NAME
 	);
 	private static final KeyBinding LEFT_KEY = new KeyBinding(
@@ -55,28 +49,28 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(RIGHT_KEY);
 		ClientRegistry.registerKeyBinding(UP_KEY);
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
-		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE);
+		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE_KEY);
 	}
 
 	@SubscribeEvent
 	public static void onKeyInput(InputEvent.KeyInputEvent event) {
 		if (LEFT_KEY.isPressed() && isActive()) {
-			setSelectCol(getSelectCol()-1);
+			setSelectCol(-1);
 		}
 
 		if (RIGHT_KEY.isPressed() && isActive()) {
-			setSelectCol(getSelectCol()+1);
+			setSelectCol(+1);
 		}
 
 		if (UP_KEY.isPressed() && isActive()) {
-			setSelectRow(getSelectRow()-1);
+			setSelectRow(-1);
 		}
 
 		if (DOWN_KEY.isPressed() && isActive()) {
-			setSelectRow(getSelectRow()+1);
+			setSelectRow(+1);
 		}
 
-		if(TOGGLE_DRIVE_MODE.isPressed() && isActive()) {
+		if(TOGGLE_DRIVE_MODE_KEY.isPressed() && isActive()) {
 			updateDriveMode();
 		}
 	}
