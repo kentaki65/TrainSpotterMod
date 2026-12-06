@@ -51,4 +51,10 @@ public class CameraSetting {
 	static double getCurrentApertureValue() {
 		return APERTURE[apertureIndex];
 	}
+
+	static DriveMode driveMode = DriveMode.SINGLE;
+	static void  updateDriveMode() {
+		DriveMode[] all = DriveMode.values();
+		driveMode = all[(driveMode.ordinal() + 1) % all.length];
+	}
 }

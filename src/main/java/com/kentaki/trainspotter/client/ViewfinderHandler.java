@@ -23,8 +23,6 @@ import static com.kentaki.trainspotter.client.ViewfinderRenderer.*;
 public class ViewfinderHandler {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 
-	static DriveMode driveMode = DriveMode.SINGLE;
-
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
 	);
@@ -79,8 +77,7 @@ public class ViewfinderHandler {
 		}
 
 		if(TOGGLE_DRIVE_MODE.isPressed() && isActive()) {
-			DriveMode[] all = DriveMode.values();
-			driveMode = all[(driveMode.ordinal() + 1) % all.length];
+			updateDriveMode();
 		}
 	}
 
@@ -108,32 +105,6 @@ public class ViewfinderHandler {
 				updateAperture(dir);
 				event.setCanceled(true);
 			}
-		}
-	}
-
-	@SubscribeEvent
-	public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
-		if (!isActive() || event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
-
-		ScaledResolution scale = event.getResolution();
-
-		int width = scale.getScaledWidth();
-		int height = scale.getScaledHeight();
-
-		int centerWidth = width / 2;
-		int centerHeight = height / 2;
-
-		//col = 横(x)
-		//row = 縦(y)
-		drawAfPoints(centerWidth, centerHeight);
-
-		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + driveMode.getLabel(),  centerWidth, height - 60, 0xFFFFFF);
-
-		if(isHalfPressed()){
-			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0,  0xFFFFFF);
 		}
 	}
 }
