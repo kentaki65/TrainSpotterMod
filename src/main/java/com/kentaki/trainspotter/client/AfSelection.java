@@ -15,17 +15,15 @@ public class AfSelection {
 	static int getSelectCol() {
 		return selectCol;
 	}
-
 	static int getSelectRow() {
 		return selectRow;
 	}
 
-	static void setSelectCol(int newValue) {
-		selectCol = clamp(newValue, COL_MIN, COL_MAX);
+	static void setSelectCol(int delta) {
+		selectCol = clamp(getSelectCol() + delta, COL_MIN, COL_MAX);
 	}
-
-	static void setSelectRow(int newValue) {
-		selectRow = clamp(newValue, ROW_MIN, ROW_MAX);
+	static void setSelectRow(int delta) {
+		selectRow = clamp(getSelectRow() + delta, ROW_MIN, ROW_MAX);
 	}
 
 	static boolean isSelected(int row, int col) {

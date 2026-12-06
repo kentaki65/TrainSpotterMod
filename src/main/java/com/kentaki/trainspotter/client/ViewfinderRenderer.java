@@ -20,12 +20,12 @@ public class ViewfinderRenderer {
 	private static final int LINE_WIDTH = 2;
 
 	//AFポイントで中心から枠線までの距離
-	static final int INNER_RADIUS = 10;
+	private static final int INNER_RADIUS = 10;
 
 	//下に行くほどYが大きくなる
 	//右に行くほどXが大きくなる
-	static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
-		int color = (rowIndex == getSelectRow()) && (colIndex == getSelectCol()) ? 0xFFFF0000 : 0xFF00FF00;
+	private static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
+		int color = isSelected(rowIndex, colIndex) ? 0xFFFF0000 : 0xFF00FF00;
 		//上辺
 		Gui.drawRect(
 			centerWidth - INNER_RADIUS,
@@ -62,8 +62,7 @@ public class ViewfinderRenderer {
 			color
 		);
 	}
-
-	static void drawAfPoints(int centerWidth, int centerHeight) {
+	private static void drawAfPoints(int centerWidth, int centerHeight) {
 		for (int rowIndex = ROW_MIN; rowIndex <= ROW_MAX; rowIndex++) {
 			for (int colIndex = COL_MIN; colIndex <= COL_MAX; colIndex++) {
 				int rowOffset = FRAME_GAP * rowIndex;
@@ -98,7 +97,7 @@ public class ViewfinderRenderer {
 		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + driveMode.getLabel(), centerWidth, height - 60, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + getCurrentDriveMode().getLabel(), centerWidth, height - 60, 0xFFFFFF);
 
 		if (isHalfPressed()) {
 			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0, 0xFFFFFF);
