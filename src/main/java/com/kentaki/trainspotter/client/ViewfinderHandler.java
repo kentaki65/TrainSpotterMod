@@ -2,7 +2,6 @@ package com.kentaki.trainspotter.client;
 
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.settings.KeyBinding;
@@ -106,7 +105,7 @@ public class ViewfinderHandler {
 				updateSS(dir);
 				event.setCanceled(true);
 			} else if (GuiScreen.isCtrlKeyDown()) {
-				updateApartment(dir);
+				updateAperture(dir);
 				event.setCanceled(true);
 			}
 		}
@@ -126,23 +125,11 @@ public class ViewfinderHandler {
 
 		//col = 横(x)
 		//row = 縦(y)
-		for (int rowIndex = ROW_MIN; rowIndex <= ROW_MAX; rowIndex++) {
-			for (int colIndex = COL_MIN; colIndex <= COL_MAX; colIndex++) {
-				int rowOffset = FRAME_GAP * rowIndex;
-				int colOffset = FRAME_GAP * colIndex;
-
-				drawFrame(
-					centerWidth + colOffset,
-					centerHeight + rowOffset,
-					rowIndex,
-					colIndex
-				);
-			}
-		}
+		drawAfPoints(centerWidth, centerHeight);
 
 		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApartmentValue(), centerWidth, height - 50, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + driveMode.getLabel(),  centerWidth, height - 60, 0xFFFFFF);
 
 		if(isHalfPressed()){
