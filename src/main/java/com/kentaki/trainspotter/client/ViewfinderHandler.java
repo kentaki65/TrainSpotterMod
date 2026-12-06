@@ -17,6 +17,7 @@ import net.minecraftforge.client.event.MouseEvent;
 import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
+import static net.minecraft.util.math.MathHelper.clamp;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
@@ -33,6 +34,8 @@ public class ViewfinderHandler {
 
 	private static final int COL_MIN = -2;
 	private static final int COL_MAX = 2;
+
+	static DriveMode driveMode = DriveMode.SINGLE;
 
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
@@ -72,10 +75,6 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(UP_KEY);
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE);
-	}
-
-	private static int clamp(int val, int min, int max) {
-		return Math.max(Math.min(val, max), min);
 	}
 
 	private static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
@@ -158,13 +157,13 @@ public class ViewfinderHandler {
 
 		if (isActive()) {
 			if (GuiScreen.isAltKeyDown()) {
-				isoIndex = clamp(isoIndex + dir, 0, ISO.length - 1);
+				updateISO(dir);
 				event.setCanceled(true);
 			} else if (GuiScreen.isShiftKeyDown()) {
-				ssIndex = clamp(ssIndex + dir, 0, SS.length - 1);
+				updateSS(dir);
 				event.setCanceled(true);
 			} else if (GuiScreen.isCtrlKeyDown()) {
-				apertureIndex = clamp(apertureIndex + dir, 0, APERTURE.length - 1);
+				updateApartment(dir);
 				event.setCanceled(true);
 			}
 		}
@@ -198,9 +197,9 @@ public class ViewfinderHandler {
 			}
 		}
 
-		mc.fontRenderer.drawStringWithShadow("ISO " + ISO[isoIndex], centerWidth, height - 30, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("SS " + SS[ssIndex], centerWidth, height - 40, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("F " + APERTURE[apertureIndex], centerWidth, height - 50, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApartmentValue(), centerWidth, height - 50, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + driveMode.getLabel(),  centerWidth, height - 60, 0xFFFFFF);
 
 		if(isHalfPressed()){

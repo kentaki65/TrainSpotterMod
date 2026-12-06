@@ -1,5 +1,7 @@
 package com.kentaki.trainspotter.client;
 
+import static net.minecraft.util.math.MathHelper.clamp;
+
 public class CameraSetting {
 	static int isoIndex = 0;
 	static final int[] ISO = {
@@ -8,6 +10,14 @@ public class CameraSetting {
 		2500, 3200, 4000, 5000, 6400, 8000, 10000,
 		12800, 16000, 20000, 25600, 32000, 40000, 51200
 	};
+
+	static void updateISO(int diff) {
+		isoIndex = clamp(isoIndex + diff, 0, ISO.length - 1);
+	}
+
+	static int getCurrentIsoValue() {
+		return ISO[isoIndex];
+	}
 
 	static int ssIndex = 0;
 	static final String[] SS = {
@@ -18,6 +28,14 @@ public class CameraSetting {
 		"1.3", "1.6", "2", "2.5", "3", "4", "5", "6", "8", "10",
 		"13", "15", "20", "25", "30"
 	};
+
+	static void updateSS(int diff) {
+		ssIndex = clamp(ssIndex + diff, 0, SS.length - 1);
+	}
+
+	static String getCurrentSSValue() {
+		return SS[ssIndex];
+	}
 
 	static int apertureIndex = 0;
 	static final double[] APERTURE = {
@@ -30,5 +48,11 @@ public class CameraSetting {
 		22.0
 	};
 
-	static DriveMode driveMode = DriveMode.SINGLE;
+	static void updateApartment(int diff) {
+		apertureIndex = clamp(apertureIndex + diff, 0, APERTURE.length - 1);
+	}
+
+	static double getCurrentApartmentValue() {
+		return APERTURE[apertureIndex];
+	}
 }
