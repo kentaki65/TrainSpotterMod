@@ -17,7 +17,7 @@ import net.minecraftforge.client.event.MouseEvent;
 import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
-import static net.minecraft.util.math.MathHelper.clamp;
+import static com.kentaki.trainspotter.client.AfSelection.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
@@ -28,12 +28,6 @@ public class ViewfinderHandler {
 
 	//AFポイントで中心から枠線までの距離
 	private static final int INNER_RADIUS = 10;
-
-	private static final int ROW_MIN = -1;
-	private static final int ROW_MAX = 1;
-
-	private static final int COL_MIN = -2;
-	private static final int COL_MAX = 2;
 
 	static DriveMode driveMode = DriveMode.SINGLE;
 
@@ -56,10 +50,6 @@ public class ViewfinderHandler {
 		"move down frame", Keyboard.KEY_DOWN, Tags.MOD_NAME
 	);
 
-	private static int selectCol = 0;
-	private static int selectRow = 0;
-
-
 	public static boolean isActive() {
 		return VIEW_KEY.isKeyDown();
 	}
@@ -77,10 +67,10 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE);
 	}
 
+	//下に行くほどYが大きくなる
+	//右に行くほどXが大きくなる
 	private static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
-		//下に行くほどYが大きくなる
-		//右に行くほどXが大きくなる
-		int color = (rowIndex == selectRow) && (colIndex == selectCol) ? 0xFFFF0000 : 0xFF00FF00;
+		int color = (rowIndex == getSelectRow()) && (colIndex == getSelectCol()) ? 0xFFFF0000 : 0xFF00FF00;
 		//上辺
 		Gui.drawRect(
 			centerWidth - INNER_RADIUS,
@@ -121,19 +111,19 @@ public class ViewfinderHandler {
 	@SubscribeEvent
 	public static void onKeyInput(InputEvent.KeyInputEvent event) {
 		if (LEFT_KEY.isPressed() && isActive()) {
-			selectCol = clamp(--selectCol, COL_MIN, COL_MAX);
+			setSelectCol(getSelectCol()-1);
 		}
 
 		if (RIGHT_KEY.isPressed() && isActive()) {
-			selectCol = clamp(++selectCol, COL_MIN, COL_MAX);
+			setSelectCol(getSelectCol()+1);
 		}
 
 		if (UP_KEY.isPressed() && isActive()) {
-			selectRow = clamp(--selectRow, ROW_MIN, ROW_MAX);
+			setSelectRow(getSelectRow()-1);
 		}
 
 		if (DOWN_KEY.isPressed() && isActive()) {
-			selectRow = clamp(++selectRow, ROW_MIN, ROW_MAX);
+			setSelectRow(getSelectRow()+1);
 		}
 
 		if(TOGGLE_DRIVE_MODE.isPressed() && isActive()) {
