@@ -18,16 +18,11 @@ import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.AfSelection.*;
+import static com.kentaki.trainspotter.client.ViewfinderRenderer.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
 	private static final Minecraft mc = Minecraft.getMinecraft();
-
-	private static final int FRAME_GAP = 40;
-	private static final int LINE_WIDTH = 2;
-
-	//AFポイントで中心から枠線までの距離
-	private static final int INNER_RADIUS = 10;
 
 	static DriveMode driveMode = DriveMode.SINGLE;
 
@@ -53,7 +48,6 @@ public class ViewfinderHandler {
 	public static boolean isActive() {
 		return VIEW_KEY.isKeyDown();
 	}
-
 	public static boolean isHalfPressed() {
 		return isActive() && Mouse.isButtonDown(1);
 	}
@@ -65,47 +59,6 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(UP_KEY);
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE);
-	}
-
-	//下に行くほどYが大きくなる
-	//右に行くほどXが大きくなる
-	private static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
-		int color = (rowIndex == getSelectRow()) && (colIndex == getSelectCol()) ? 0xFFFF0000 : 0xFF00FF00;
-		//上辺
-		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight - INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight - INNER_RADIUS + LINE_WIDTH,
-			color
-		);
-
-		//底辺
-		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight + INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight + INNER_RADIUS - LINE_WIDTH,
-			color
-		);
-
-		//左
-		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight - INNER_RADIUS,
-			centerWidth - INNER_RADIUS + LINE_WIDTH,
-			centerHeight + INNER_RADIUS,
-			color
-		);
-
-		//右
-		Gui.drawRect(
-			centerWidth + INNER_RADIUS - LINE_WIDTH,
-			centerHeight - INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight + INNER_RADIUS,
-			color
-		);
 	}
 
 	@SubscribeEvent
