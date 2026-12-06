@@ -3,8 +3,8 @@ package com.kentaki.trainspotter.client;
 import static net.minecraft.util.math.MathHelper.clamp;
 
 public class CameraSetting {
-	static int isoIndex = 0;
-	static final int[] ISO = {
+	private static int isoIndex = 0;
+	private static final int[] ISO = {
 		100, 125, 160, 200, 250, 320, 400, 500,
 		640, 800, 1000, 1250, 1600, 2000, 2500, 3200,
 		4000, 5000, 6400, 8000, 10000, 12800, 16000
@@ -17,8 +17,8 @@ public class CameraSetting {
 		return ISO[isoIndex];
 	}
 
-	static int ssIndex = 0;
-	static final String[] SS = {
+	private static int ssIndex = 0;
+	private static final String[] SS = {
 		"1/8000", "1/6400", "1/5000", "1/4000", "1/3200", "1/2500", "1/2000", "1/1600", "1/1250", "1/1000",
 		"1/800", "1/640", "1/500", "1/400", "1/320", "1/250", "1/200", "1/160", "1/125", "1/100",
 		"1/80", "1/60", "1/50", "1/40", "1/30", "1/25", "1/20", "1/15", "1/13", "1/10",
@@ -34,8 +34,8 @@ public class CameraSetting {
 		return SS[ssIndex];
 	}
 
-	static int apertureIndex = 0;
-	static final double[] APERTURE = {
+	private static int apertureIndex = 0;
+	private static final double[] APERTURE = {
 		2.8, 3.2, 3.5,
 		4.0, 4.5, 5.0,
 		5.6, 6.3, 7.1,
@@ -45,10 +45,10 @@ public class CameraSetting {
 		22.0
 	};
 
-	static void updateApartment(int delta) {
+	static void updateAperture(int delta) {
 		apertureIndex = clamp(apertureIndex + delta, 0, APERTURE.length - 1);
 	}
-	static double getCurrentApartmentValue() {
+	static double getCurrentApertureValue() {
 		return APERTURE[apertureIndex];
 	}
 }
