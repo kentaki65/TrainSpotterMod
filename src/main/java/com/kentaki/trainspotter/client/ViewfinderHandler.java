@@ -16,6 +16,8 @@ import org.lwjgl.input.Keyboard;
 import net.minecraftforge.client.event.MouseEvent;
 import org.lwjgl.input.Mouse;
 
+import static com.kentaki.trainspotter.client.CameraSetting.*;
+
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
 	private static final Minecraft mc = Minecraft.getMinecraft();
@@ -31,37 +33,6 @@ public class ViewfinderHandler {
 
 	private static final int COL_MIN = -2;
 	private static final int COL_MAX = 2;
-
-	private static int isoIndex = 0;
-	private static final int[] ISO = {
-		100, 125, 160, 200, 250, 320, 400,
-		500, 640, 800, 1000, 1250, 1600, 2000,
-		2500, 3200, 4000, 5000, 6400, 8000, 10000,
-		12800, 16000, 20000, 25600, 32000, 40000, 51200
-	};
-
-	private static int ssIndex = 0;
-	private static final String[] SS = {
-		"1/8000", "1/6400", "1/5000", "1/4000", "1/3200", "1/2500", "1/2000", "1/1600", "1/1250", "1/1000",
-		"1/800", "1/640", "1/500", "1/400", "1/320", "1/250", "1/200", "1/160", "1/125", "1/100",
-		"1/80", "1/60", "1/50", "1/40", "1/30", "1/25", "1/20", "1/15", "1/13", "1/10",
-		"1/8", "1/6", "1/5", "1/4", "1/3", "1/2.5", "1/2", "1/1.6", "1/1.3", "1",
-		"1.3", "1.6", "2", "2.5", "3", "4", "5", "6", "8", "10",
-		"13", "15", "20", "25", "30"
-	};
-
-	private static int apertureIndex = 0;
-	private static final double[] APERTURE = {
-		2.8, 3.2, 3.5,
-		4.0, 4.5, 5.0,
-		5.6, 6.3, 7.1,
-		8.0, 9.0, 10.0,
-		11.0, 13.0, 14.0,
-		16.0, 18.0, 20.0,
-		22.0
-	};
-
-	private static DriveMode driveMode = DriveMode.SINGLE;
 
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
