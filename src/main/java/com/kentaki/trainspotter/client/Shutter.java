@@ -19,6 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentDriveMode;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.isActive;
@@ -26,7 +27,10 @@ import static com.kentaki.trainspotter.client.ViewfinderHandler.isActive;
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class Shutter {
 	private static final Minecraft mc = Minecraft.getMinecraft();
-	private static final ExecutorService executor = Executors.newSingleThreadExecutor();
+	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
+
+	private static final AtomicInteger PENDING_COUNTER = new AtomicInteger(0);
+	private static final int MAX_PENDING_COUNT = 3;
 
 	private static boolean wasDown = false;
 	private static long lastShotTime = 0;
@@ -59,42 +63,49 @@ public class Shutter {
 			pixels
 		);
 
-		int[] raw = new int[size];
-		pixels.get(raw);
-
-		//反転させる
-		int[] flippedRaw = new int[size];
-		for (int i = 0; i < displayHeight; i++) {
-			System.arraycopy(
-				raw,
-				i * displayWidth,
-				flippedRaw,
-				(displayHeight - i - 1) * displayWidth,
-				displayWidth
-			);
-		}
-
 		String fileName = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss.SSS").format(new Date()) + ".png";
-		saveImage(displayWidth, displayHeight, fileName, flippedRaw);
+
+		PENDING_COUNTER.incrementAndGet();
+		saveImage(displayWidth, displayHeight, size, fileName, pixels);
 	}
 
-	private static void saveImage(int displayWidth, int displayHeight, String fileName, int[] flippedRaw) {
-		executor.execute(() -> {
-			BufferedImage image = new BufferedImage(displayWidth, displayHeight, BufferedImage.TYPE_INT_RGB);
-			image.setRGB(0, 0, displayWidth, displayHeight, flippedRaw, 0, displayWidth);
-
-			File dir = new File(mc.gameDir, "camera");
-			if (!dir.exists()) {
-				dir.mkdirs();
-			}
-
-			File out = new File(dir, fileName);
-
+	private static void saveImage(
+		int displayWidth, int displayHeight, int size,
+		String fileName, IntBuffer pixels
+	) {
+		EXECUTOR.execute(() -> {
 			try {
+				int[] raw = new int[size];
+				pixels.get(raw);
+
+				//反転させる
+				int[] flippedRaw = new int[size];
+				for (int i = 0; i < displayHeight; i++) {
+					System.arraycopy(
+						raw,
+						i * displayWidth,
+						flippedRaw,
+						(displayHeight - i - 1) * displayWidth,
+						displayWidth
+					);
+				}
+
+				BufferedImage image = new BufferedImage(displayWidth, displayHeight, BufferedImage.TYPE_INT_RGB);
+				image.setRGB(0, 0, displayWidth, displayHeight, flippedRaw, 0, displayWidth);
+
+				File dir = new File(mc.gameDir, "camera");
+				if (!dir.exists()) {
+					dir.mkdirs();
+				}
+
+				File out = new File(dir, fileName);
+
 				ImageIO.write(image, "png", out);
 				System.out.println("Saved: " + out.getAbsolutePath());
 			} catch (Exception e) {
 				e.printStackTrace();
+			} finally {
+				PENDING_COUNTER.decrementAndGet();
 			}
 		});
 	}
@@ -113,11 +124,13 @@ public class Shutter {
 		boolean isDown = Mouse.isButtonDown(0);
 		long now = System.currentTimeMillis();
 
+		boolean hasPending = PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
+
 		boolean willShoot = getCurrentDriveMode() == DriveMode.SINGLE
 			? !wasDown
 			: now - lastShotTime >= getCurrentDriveMode().getInterval();
 
-		if (isActive() && isDown && willShoot) {
+		if (isActive() && isDown && willShoot && !hasPending) {
 			shoot();
 			lastShotTime = now;
 		}
