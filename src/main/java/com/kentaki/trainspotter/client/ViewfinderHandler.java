@@ -77,8 +77,12 @@ public class ViewfinderHandler {
 
 	@SubscribeEvent
 	public static void onMouseButton(MouseEvent event) {
-		if(isActive() && event.isButtonstate()){
-			event.setCanceled(true);
+		if(!isActive() || !event.isButtonstate()) return;
+
+		event.setCanceled(true);
+
+		if(event.getButton() == 0) {
+			System.out.println("clicked left");
 		}
 	}
 
