@@ -26,6 +26,18 @@ public class CameraSetting {
 		"1.3", "1.6", "2", "2.5", "3", "4", "5", "6", "8", "10",
 		"13", "15", "20", "25", "30"
 	};
+	private static double[] SSSecond = {
+		1.0 / 8000, 1.0 / 6400, 1.0 / 5000, 1.0 / 4000, 1.0 / 3200,
+		1.0 / 2500, 1.0 / 2000, 1.0 / 1600, 1.0 / 1250, 1.0 / 1000,
+		1.0 / 800, 1.0 / 640, 1.0 / 500, 1.0 / 400, 1.0 / 320,
+		1.0 / 250, 1.0 / 200, 1.0 / 160, 1.0 / 125, 1.0 / 100,
+		1.0 / 80, 1.0 / 60, 1.0 / 50, 1.0 / 40, 1.0 / 30,
+		1.0 / 25, 1.0 / 20, 1.0 / 15, 1.0 / 13, 1.0 / 10,
+		1.0 / 8, 1.0 / 6, 1.0 / 5, 1.0 / 4, 1.0 / 3,
+		1.0 / 2.5, 1.0 / 2, 1.0 / 1.6, 1.0 / 1.3, 1.0,
+		1.3, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0,
+		13.0, 15.0, 20.0, 25.0, 30.0
+	};
 
 	static void updateSS(int delta) {
 		ssIndex = clamp(ssIndex + delta, 0, SS.length - 1);
@@ -33,7 +45,10 @@ public class CameraSetting {
 	static String getCurrentSSValue() {
 		return SS[ssIndex];
 	}
-
+	static double getCurrentSSSeconds() {
+		return SSSecond[ssIndex];
+	}
+	
 	private static int apertureIndex = 0;
 	private static final double[] APERTURE = {
 		2.8, 3.2, 3.5,
