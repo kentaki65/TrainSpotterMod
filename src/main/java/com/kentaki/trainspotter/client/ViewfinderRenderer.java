@@ -8,6 +8,8 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+import java.util.List;
+
 import static com.kentaki.trainspotter.client.AfSelection.*;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
@@ -64,18 +66,19 @@ public class ViewfinderRenderer {
 		);
 	}
 	private static void drawAfPoints(int centerWidth, int centerHeight) {
-		for (int rowIndex = ROW_MIN; rowIndex <= ROW_MAX; rowIndex++) {
-			for (int colIndex = COL_MIN; colIndex <= COL_MAX; colIndex++) {
-				int rowOffset = FRAME_GAP * rowIndex;
-				int colOffset = FRAME_GAP * colIndex;
+		List<AfPoint> points = getAFPoints();
+		for(AfPoint point : points) {
+			int row = point.getRow();
+			int col = point.getCol();
 
-				drawFrame(
-					centerWidth + colOffset,
-					centerHeight + rowOffset,
-					rowIndex,
-					colIndex
-				);
-			}
+			int rowOffset = row * FRAME_GAP;
+			int colOffset = col * FRAME_GAP;
+
+			drawFrame(
+				centerWidth + colOffset,
+				centerHeight + rowOffset,
+				row, col
+			);
 		}
 	}
 
