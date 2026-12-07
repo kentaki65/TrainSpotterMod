@@ -10,6 +10,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import static com.kentaki.trainspotter.client.AfSelection.*;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
+import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
@@ -98,6 +99,7 @@ public class ViewfinderRenderer {
 		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + getCurrentDriveMode().getLabel(), centerWidth, height - 60, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow(isBufferFull() ? "Busy" : "",  centerWidth, height - 80, 0xFFFFFF);
 
 		if (isHalfPressed()) {
 			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0, 0xFFFFFF);

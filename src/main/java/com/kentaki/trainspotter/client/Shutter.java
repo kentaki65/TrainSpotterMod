@@ -2,6 +2,7 @@ package com.kentaki.trainspotter.client;
 
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -22,6 +23,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentDriveMode;
+import static com.kentaki.trainspotter.client.CameraSetting.getCurrentSSSeconds;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.isActive;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
@@ -30,13 +32,16 @@ public class Shutter {
 	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
 	private static final AtomicInteger PENDING_COUNTER = new AtomicInteger(0);
-	private static final int MAX_PENDING_COUNT = 3;
+	private static final int MAX_PENDING_COUNT = 10;
 
 	private static boolean wasDown = false;
+	private static boolean capturePending = false;
+
 	private static long lastShotTime = 0;
 	private static int shotCount = 0;
 
-	private static boolean capturePending = false;
+	//上限30秒 下限1フレーム
+	private static long blackoutUntil = 0;
 
 	private static void shoot() {
 		//次フレームにキャプチャーするためのフラグを立て、GUIを隠す
@@ -46,6 +51,10 @@ public class Shutter {
 		shotCount++;
 		System.out.println("clicked! shotCount: " + shotCount);
 	}
+
+	public static boolean isBufferFull(){
+		return PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
+	};
 
 	private static void capture() {
 		int displayHeight = mc.displayHeight;
@@ -113,24 +122,33 @@ public class Shutter {
 	@SubscribeEvent
 	public static void onRenderTick(TickEvent.RenderTickEvent event) {
 		if (event.phase != TickEvent.Phase.END) return;
+		boolean shootingFrame = false;
 
 		if (capturePending) {
 			capture();
 
+			shootingFrame = true;
 			capturePending = false;
 			mc.gameSettings.hideGUI = false;
+
+			double ms = getCurrentSSSeconds() * 1000;
+			blackoutUntil = (long) (System.currentTimeMillis() + ms);
 		}
 
-		boolean isDown = Mouse.isButtonDown(0);
 		long now = System.currentTimeMillis();
 
-		boolean hasPending = PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
+		boolean isDown = Mouse.isButtonDown(0);
+		boolean isBlackout = now <= blackoutUntil || shootingFrame;
+		if(isBlackout){
+			mc.entityRenderer.setupOverlayRendering();
+			Gui.drawRect(0, 0, mc.displayWidth, mc.displayHeight, 0xFF000000);
+		}
 
 		boolean willShoot = getCurrentDriveMode() == DriveMode.SINGLE
 			? !wasDown
 			: now - lastShotTime >= getCurrentDriveMode().getInterval();
 
-		if (isActive() && isDown && willShoot && !hasPending) {
+		if (isActive() && isDown && willShoot && !isBufferFull() && !isBlackout) {
 			shoot();
 			lastShotTime = now;
 		}
