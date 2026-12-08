@@ -19,11 +19,10 @@ import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
 public class ViewfinderRenderer {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 
-	private static final int FRAME_GAP = 20;
 	private static final int LINE_WIDTH = 1;
 
 	//AFポイントで中心から枠線までの距離
-	private static final int INNER_RADIUS = 5;
+	private static final int INNER_RADIUS = 6;
 
 	//下に行くほどYが大きくなる
 	//右に行くほどXが大きくなる
@@ -65,18 +64,12 @@ public class ViewfinderRenderer {
 			color
 		);
 	}
-	private static void drawAfPoints(int centerWidth, int centerHeight) {
+	private static void drawAfPoints(int centerWidth, int centerHeight, ScaledResolution scale) {
 		List<AfPoint> points = getAFPoints();
 		for(AfPoint point : points) {
-			int row = point.getRow();
-			int col = point.getCol();
-
-			int rowOffset = row * FRAME_GAP;
-			int colOffset = col * FRAME_GAP;
-
 			drawFrame(
-				centerWidth + colOffset,
-				centerHeight + rowOffset,
+				(int) (centerWidth + point.getShiftX() * scale.getScaledHeight() / 2.0),
+				(int) (centerHeight + point.getShiftY() * scale.getScaledHeight() / 2.0),
 				point
 			);
 		}
@@ -96,7 +89,7 @@ public class ViewfinderRenderer {
 
 		//col = 横(x)
 		//row = 縦(y)
-		drawAfPoints(centerWidth, centerHeight);
+		drawAfPoints(centerWidth, centerHeight, scale);
 
 		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
