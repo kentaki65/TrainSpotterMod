@@ -55,19 +55,19 @@ public class ViewfinderHandler {
 	@SubscribeEvent
 	public static void onKeyInput(InputEvent.KeyInputEvent event) {
 		if (LEFT_KEY.isPressed() && isActive()) {
-			setSelectCol(-1);
+			movePoint(0, -1);
 		}
 
 		if (RIGHT_KEY.isPressed() && isActive()) {
-			setSelectCol(+1);
+			movePoint(0, 1);
 		}
 
 		if (UP_KEY.isPressed() && isActive()) {
-			setSelectRow(-1);
+			movePoint(-1, 0);
 		}
 
 		if (DOWN_KEY.isPressed() && isActive()) {
-			setSelectRow(+1);
+			movePoint(1, 0);
 		}
 
 		if(TOGGLE_DRIVE_MODE_KEY.isPressed() && isActive()) {

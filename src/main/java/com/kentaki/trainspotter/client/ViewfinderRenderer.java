@@ -19,16 +19,16 @@ import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
 public class ViewfinderRenderer {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 
-	private static final int FRAME_GAP = 40;
-	private static final int LINE_WIDTH = 2;
+	private static final int FRAME_GAP = 20;
+	private static final int LINE_WIDTH = 1;
 
 	//AFポイントで中心から枠線までの距離
-	private static final int INNER_RADIUS = 10;
+	private static final int INNER_RADIUS = 5;
 
 	//下に行くほどYが大きくなる
 	//右に行くほどXが大きくなる
-	private static void drawFrame(int centerWidth, int centerHeight, int rowIndex, int colIndex) {
-		int color = isSelected(rowIndex, colIndex) ? 0xFFFF0000 : 0xFF00FF00;
+	private static void drawFrame(int centerWidth, int centerHeight, AfPoint point) {
+		int color = isSelected(point) ? 0xFFFF0000 : 0xFF00FF00;
 		//上辺
 		Gui.drawRect(
 			centerWidth - INNER_RADIUS,
@@ -77,7 +77,7 @@ public class ViewfinderRenderer {
 			drawFrame(
 				centerWidth + colOffset,
 				centerHeight + rowOffset,
-				row, col
+				point
 			);
 		}
 	}
