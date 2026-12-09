@@ -96,6 +96,10 @@ public class AfSelection {
 		}
 	}
 
+	static AfPoint getSelectedPoint() {
+		return selectedPoint;
+	}
+
 	static boolean isSelected(AfPoint point) {
 		return point == selectedPoint;
 	}
