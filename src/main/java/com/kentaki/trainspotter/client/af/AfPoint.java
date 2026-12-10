@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.af;
 
 public class AfPoint {
 	private final int row;

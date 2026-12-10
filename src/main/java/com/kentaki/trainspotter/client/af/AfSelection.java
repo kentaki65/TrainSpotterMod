@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.af;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,7 +50,7 @@ public class AfSelection {
 		selectedPoint = getCenterPoint();
 	}
 
-	static List<AfPoint> getAFPoints() {
+	public static List<AfPoint> getAFPoints() {
 		return Collections.unmodifiableList(AF_POINTS);
 	}
 
@@ -61,7 +61,7 @@ public class AfSelection {
 		return AF_POINTS.get(colCenter);
 	};
 
-	static void movePoint( int rowDelta, int colDelta) {
+	public static void movePoint( int rowDelta, int colDelta) {
 		int baseCol = selectedPoint.getCol();
 		int baseRow = selectedPoint.getRow();
 
@@ -99,8 +99,7 @@ public class AfSelection {
 	static AfPoint getSelectedPoint() {
 		return selectedPoint;
 	}
-
-	static boolean isSelected(AfPoint point) {
+	public static boolean isSelected(AfPoint point) {
 		return point == selectedPoint;
 	}
 }

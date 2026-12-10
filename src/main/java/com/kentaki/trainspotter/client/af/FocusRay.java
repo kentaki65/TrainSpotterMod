@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.af;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.Vec3d;
@@ -17,7 +17,7 @@ public class FocusRay {
 		this.fowardDir = fowardDir;
 	}
 
-	static FocusRay create(AfPoint point) {
+	public static FocusRay create(AfPoint point) {
 		float partialTicks = mc.getRenderPartialTicks();
 		Entity entity = mc.getRenderViewEntity();
 		if(entity == null) return null;

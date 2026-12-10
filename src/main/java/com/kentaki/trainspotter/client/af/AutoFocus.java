@@ -1,5 +1,5 @@
 
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.af;
 
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
@@ -15,8 +15,9 @@ import net.minecraftforge.fml.relauncher.Side;
 import javax.annotation.Nullable;
 import java.util.List;
 
-import static com.kentaki.trainspotter.client.AfSelection.getSelectedPoint;
+import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.isHalfPressed;
+import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class AutoFocus {
@@ -25,7 +26,7 @@ public class AutoFocus {
 	private static final int MAX_DISTANCE = 128;
 
 	private static AfStatus afStatus = AfStatus.IDLE;
-	private static double focusDistance = 0;
+	private static double focusDistance = Double.POSITIVE_INFINITY;
 
 	private static boolean wasHalfPressed = false;
 
@@ -73,41 +74,51 @@ public class AutoFocus {
 		return bestResult;
 	}
 
+	private static boolean shouldMeasure() {
+		if (!isHalfPressed()) return false;
+
+		AfOperation operation = getAfOperation();
+
+		if (operation == AfOperation.ONE_SHOT) {
+			return afStatus != AfStatus.FOCUSED;
+		}
+
+		return operation == AfOperation.AI_SERVO;
+	}
+
+	@Nullable
+	private static RayTraceResult measure(){
+		AfPoint selectedPoint = getSelectedPoint();
+		FocusRay ray = FocusRay.create(selectedPoint);
+
+		RayTraceResult result = raycast(ray);
+
+		if(result == null) {
+			afStatus = AfStatus.FAILED;
+			return null;
+		}
+
+		afStatus = AfStatus.FOCUSED;
+		focusDistance = ray.depthOf(result.hitVec);
+
+		return result;
+	}
+
 	@SubscribeEvent
 	public static void onRenderTick(TickEvent.RenderTickEvent event) {
 		if (event.phase == TickEvent.Phase.START) return;
 
 		boolean isPressed = isHalfPressed();
-		boolean justPressed = !wasHalfPressed && isPressed;
 		boolean justReleased = wasHalfPressed && !isPressed;
 
 		wasHalfPressed = isPressed;
 
-		if (justPressed) {
-			AfPoint selectedPoint = getSelectedPoint();
-			FocusRay ray = FocusRay.create(selectedPoint);
-			if(ray == null) {
-				afStatus = AfStatus.FAILED;
-				focusDistance = Double.MAX_VALUE;
-				return;
-			}
+		if(shouldMeasure()) {
+			RayTraceResult result = measure();
+			if (result == null) return;
+		};
 
-			RayTraceResult result = raycast(ray);
-			if(result == null) {
-				afStatus = AfStatus.FAILED;
-				focusDistance = Double.MAX_VALUE;
-				return;
-			}
-
-			afStatus = AfStatus.FOCUSED;
-			focusDistance = ray.depthOf(result.hitVec);
-
-			System.out.println("result: " + result.entityHit);
-			System.out.println("result: " + result.typeOfHit);
-			System.out.println("result: " + result.hitVec.distanceTo(ray.getStartPos()));
-			System.out.println("result: " + ray.depthOf(result.hitVec));
-
-		}else if(justReleased) {
+		if(justReleased) {
 			afStatus = AfStatus.IDLE;
 		}
 	}
