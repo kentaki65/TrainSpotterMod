@@ -1,4 +1,7 @@
 package com.kentaki.trainspotter.client;
+import com.kentaki.trainspotter.client.af.AfOperation;
+import com.kentaki.trainspotter.client.af.AfPoint;
+import com.kentaki.trainspotter.client.af.AfStatus;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -10,9 +13,10 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.List;
 
-import static com.kentaki.trainspotter.client.AfSelection.*;
-import static com.kentaki.trainspotter.client.AutoFocus.getAfStatus;
-import static com.kentaki.trainspotter.client.AutoFocus.getFocusDistance;
+import static com.kentaki.trainspotter.client.af.AfSelection.*;
+import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
+import static com.kentaki.trainspotter.client.af.AutoFocus.getAfStatus;
+import static com.kentaki.trainspotter.client.af.AutoFocus.getFocusDistance;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
@@ -92,14 +96,13 @@ public class ViewfinderRenderer {
 		//col = 横(x)
 		//row = 縦(y)
 		drawAfPoints(centerWidth, centerHeight, scale);
-		AfStatus afstate = getAfStatus();
 
+		AfStatus afstate = getAfStatus();
 		String afstr = afstate == AfStatus.IDLE
 			? "" : afstate == AfStatus.FOCUSED
 			? "●" : "◯";
 
 		double dist = getFocusDistance();
-
 		String diststr = Double.isInfinite(dist)
 			? "inf"
 			: String.valueOf(dist);
@@ -111,6 +114,7 @@ public class ViewfinderRenderer {
 		mc.fontRenderer.drawStringWithShadow(isBufferFull() ? "Busy" : "",  centerWidth, height - 70, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow(afstr,  centerWidth, height - 80, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow(diststr,  centerWidth, height - 90, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow(getAfOperation() == AfOperation.AI_SERVO ? "AF SERVO" : "ONE SHOT",  centerWidth, height - 100, 0xFFFFFF);
 
 		if (isHalfPressed()) {
 			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0, 0xFFFFFF);
