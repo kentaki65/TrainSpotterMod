@@ -54,7 +54,7 @@ public class Shutter {
 
 	public static boolean isBufferFull(){
 		return PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
-	};
+	}
 
 	private static void capture() {
 		int displayHeight = mc.displayHeight;
