@@ -13,7 +13,8 @@ import net.minecraftforge.client.event.MouseEvent;
 import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
-import static com.kentaki.trainspotter.client.AfSelection.*;
+import static com.kentaki.trainspotter.client.af.AfSelection.*;
+import static com.kentaki.trainspotter.client.af.AfSetting.updateAfOperation;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
@@ -22,6 +23,9 @@ public class ViewfinderHandler {
 	);
 	private static final KeyBinding TOGGLE_DRIVE_MODE_KEY = new KeyBinding(
 		"toggle drive mode", Keyboard.KEY_R, Tags.MOD_NAME
+	);
+	private static final KeyBinding TOGGLE_AFOPERATION_MODE_KEY = new KeyBinding(
+		"toggle af operation mode", Keyboard.KEY_G, Tags.MOD_NAME
 	);
 	private static final KeyBinding LEFT_KEY = new KeyBinding(
 		"move left frame", Keyboard.KEY_LEFT, Tags.MOD_NAME
@@ -50,6 +54,7 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(UP_KEY);
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE_KEY);
+		ClientRegistry.registerKeyBinding(TOGGLE_AFOPERATION_MODE_KEY);
 	}
 
 	@SubscribeEvent
@@ -72,6 +77,10 @@ public class ViewfinderHandler {
 
 		if(TOGGLE_DRIVE_MODE_KEY.isPressed() && isActive()) {
 			updateDriveMode();
+		}
+
+		if(TOGGLE_AFOPERATION_MODE_KEY.isPressed() && isActive()) {
+			updateAfOperation();
 		}
 	}
 
