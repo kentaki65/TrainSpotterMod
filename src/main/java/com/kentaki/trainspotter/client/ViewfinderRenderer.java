@@ -11,6 +11,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 import static com.kentaki.trainspotter.client.AfSelection.*;
+import static com.kentaki.trainspotter.client.AutoFocus.getAfStatus;
+import static com.kentaki.trainspotter.client.AutoFocus.getFocusDistance;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
@@ -90,12 +92,25 @@ public class ViewfinderRenderer {
 		//col = 横(x)
 		//row = 縦(y)
 		drawAfPoints(centerWidth, centerHeight, scale);
+		AfStatus afstate = getAfStatus();
+
+		String afstr = afstate == AfStatus.IDLE
+			? "" : afstate == AfStatus.FOCUSED
+			? "●" : "◯";
+
+		double dist = getFocusDistance();
+
+		String diststr = Double.isInfinite(dist)
+			? "inf"
+			: String.valueOf(dist);
 
 		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
 		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + getCurrentDriveMode().getLabel(), centerWidth, height - 60, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow(isBufferFull() ? "Busy" : "",  centerWidth, height - 80, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow(isBufferFull() ? "Busy" : "",  centerWidth, height - 70, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow(afstr,  centerWidth, height - 80, 0xFFFFFF);
+		mc.fontRenderer.drawStringWithShadow(diststr,  centerWidth, height - 90, 0xFFFFFF);
 
 		if (isHalfPressed()) {
 			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0, 0xFFFFFF);
