@@ -24,10 +24,13 @@ public class AutoFocus {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 	private static final int MAX_DISTANCE = 128;
 
+	private static AfStatus afStatus = AfStatus.IDLE;
+	private static double focusDistance = 0;
+
 	private static boolean wasHalfPressed = false;
 
 	@Nullable
-	public static RayTraceResult raycastBlock(FocusRay ray) {
+	public static RayTraceResult raycast(FocusRay ray) {
 		if (mc.world == null || ray == null) return null;
 
 		Vec3d startPos = ray.getStartPos();
@@ -47,7 +50,6 @@ public class AutoFocus {
 			: MAX_DISTANCE;
 
 		RayTraceResult bestResult = blockResult;
-
 
 		AxisAlignedBB searchBox = new AxisAlignedBB(startPos, endPos).grow(1.0);
 
@@ -76,20 +78,45 @@ public class AutoFocus {
 		if (event.phase == TickEvent.Phase.START) return;
 
 		boolean isPressed = isHalfPressed();
+		boolean justPressed = !wasHalfPressed && isPressed;
+		boolean justReleased = wasHalfPressed && !isPressed;
 
-		if (!wasHalfPressed && isPressed) {
+		wasHalfPressed = isPressed;
+
+		if (justPressed) {
 			AfPoint selectedPoint = getSelectedPoint();
 			FocusRay ray = FocusRay.create(selectedPoint);
-			if(ray == null) return;
+			if(ray == null) {
+				afStatus = AfStatus.FAILED;
+				focusDistance = Double.MAX_VALUE;
+				return;
+			}
 
-			RayTraceResult result = raycastBlock(ray);
-			if(result == null) return;
+			RayTraceResult result = raycast(ray);
+			if(result == null) {
+				afStatus = AfStatus.FAILED;
+				focusDistance = Double.MAX_VALUE;
+				return;
+			}
+
+			afStatus = AfStatus.FOCUSED;
+			focusDistance = ray.depthOf(result.hitVec);
 
 			System.out.println("result: " + result.entityHit);
 			System.out.println("result: " + result.typeOfHit);
 			System.out.println("result: " + result.hitVec.distanceTo(ray.getStartPos()));
-		}
+			System.out.println("result: " + ray.depthOf(result.hitVec));
 
-		wasHalfPressed = isPressed;
+		}else if(justReleased) {
+			afStatus = AfStatus.IDLE;
+		}
+	}
+
+	public static AfStatus getAfStatus() {
+		return afStatus;
+	}
+
+	public static double getFocusDistance() {
+		return focusDistance;
 	}
 }
