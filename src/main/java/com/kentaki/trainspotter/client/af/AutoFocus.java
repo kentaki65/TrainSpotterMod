@@ -157,4 +157,26 @@ public class AutoFocus {
 			? 1.0 / currentLensPos
 			: Double.POSITIVE_INFINITY;
 	}
+
+	public static boolean canRelease() {
+		if (afStatus == AfStatus.IDLE) {
+			return true;
+		}
+
+		if (!isHalfPressed()) {
+			return false;
+		}
+
+		AfOperation operation = getAfOperation();
+
+		if (operation == AfOperation.AI_SERVO) {
+			return true;
+		}
+
+		if (operation == AfOperation.ONE_SHOT) {
+			return afStatus == AfStatus.FOCUSED;
+		}
+
+		return false;
+	}
 }
