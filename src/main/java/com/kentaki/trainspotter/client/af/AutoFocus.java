@@ -26,7 +26,14 @@ public class AutoFocus {
 	private static final int MAX_DISTANCE = 128;
 
 	private static AfStatus afStatus = AfStatus.IDLE;
-	private static double focusDistance = Double.POSITIVE_INFINITY;
+
+	private static double currentLensPos = 0.0;
+	private static double targetLensPos = 0.0;
+	private static long lastFrame = 0;
+
+	private static final double LENS_SPEED = 3.0;
+	private static final double FOCUSED_THRESHOLD = 0.001;
+	private static final double MIN_FOCUS_DISTANCE = 0.5;
 
 	private static boolean wasHalfPressed = false;
 
@@ -86,40 +93,58 @@ public class AutoFocus {
 		return operation == AfOperation.AI_SERVO;
 	}
 
-	@Nullable
-	private static RayTraceResult measure(){
+	private static boolean measure() {
 		AfPoint selectedPoint = getSelectedPoint();
 		FocusRay ray = FocusRay.create(selectedPoint);
 
 		RayTraceResult result = raycast(ray);
 
-		if(result == null) {
+		if (result == null) {
 			afStatus = AfStatus.FAILED;
-			return null;
+			return false;
 		}
 
-		afStatus = AfStatus.FOCUSED;
-		focusDistance = ray.depthOf(result.hitVec);
+		targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, ray.depthOf(result.hitVec));
+		return true;
+	}
 
-		return result;
+	private static void moveFocus(double dt) {
+		double step = LENS_SPEED * dt;
+		double diff = targetLensPos - currentLensPos;
+
+		currentLensPos += Math.max(-step, Math.min(step, diff));
+
+		afStatus = Math.abs(targetLensPos - currentLensPos) > FOCUSED_THRESHOLD
+			? AfStatus.FOCUSING
+			: AfStatus.FOCUSED;
 	}
 
 	@SubscribeEvent
 	public static void onRenderTick(TickEvent.RenderTickEvent event) {
 		if (event.phase == TickEvent.Phase.START) return;
 
+		long now = System.currentTimeMillis();
+		double dt = Math.min(lastFrame == 0 ? 0 : (now - lastFrame) / 1000.0, 0.1);
+
 		boolean isPressed = isHalfPressed();
 		boolean justReleased = wasHalfPressed && !isPressed;
 
 		wasHalfPressed = isPressed;
+		lastFrame = now;
 
-		if(shouldMeasure()) {
-			RayTraceResult result = measure();
-			if (result == null) return;
-		};
-
-		if(justReleased) {
+		if (justReleased) {
 			afStatus = AfStatus.IDLE;
+			return;
+		}
+
+		if (shouldMeasure()) {
+			boolean result = measure();
+			if(result){
+				afStatus = AfStatus.FOCUSING;
+				moveFocus(dt);
+			}else{
+				afStatus = AfStatus.FAILED;
+			}
 		}
 	}
 
@@ -128,6 +153,8 @@ public class AutoFocus {
 	}
 
 	public static double getFocusDistance() {
-		return focusDistance;
+		return currentLensPos > 0
+			? 1.0 / currentLensPos
+			: Double.POSITIVE_INFINITY;
 	}
 }
