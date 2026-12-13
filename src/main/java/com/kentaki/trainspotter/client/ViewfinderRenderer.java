@@ -1,9 +1,9 @@
 package com.kentaki.trainspotter.client;
 import com.kentaki.trainspotter.client.af.AfPoint;
-import com.kentaki.trainspotter.client.gui.TextRenderer;
+import com.kentaki.trainspotter.client.gui.ExposureMeter;
+import com.kentaki.trainspotter.client.gui.MeterCanvas;
 import com.kentaki.trainspotter.client.gui.ViewRect;
 import com.trainspotter.trainspotter.Tags;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.fml.common.Mod;
@@ -13,15 +13,16 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.List;
 
-import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
+import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 
+import com.kentaki.trainspotter.client.gui.MeterCanvas.RENDER_ROW;
+
+
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderRenderer {
-	private static final Minecraft mc = Minecraft.getMinecraft();
-
 	private static final int LINE_WIDTH = 1;
 
 	//AFポイントで中心から枠線までの距離
@@ -102,13 +103,20 @@ public class ViewfinderRenderer {
 			);
 		}
 	}
-
 	private static void drawInfoBar(ViewRect rect) {
-		double centerY = rect.getTopLeftY() + rect.getHeight() + (40 - mc.fontRenderer.FONT_HEIGHT) / 2.0;
+		int fontHeight = 14;
+		int offset = 5;
 
-		new TextRenderer(0.25, centerY, rect).draw(getCurrentSSValue());
-		new TextRenderer(0.32, centerY, rect).draw(String.valueOf(getCurrentApertureValue()));
-		new TextRenderer(0.70, centerY, rect).draw(String.valueOf(getCurrentIsoValue()));
+		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0) - offset);
+		int x = (int) (rect.getTopLeftX() + rect.getWidth());
+
+		MeterCanvas canvas = new MeterCanvas(baseY, fontHeight);
+
+		canvas.drawText((int) Math.round(x * 0.15), getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
+		canvas.drawText((int) Math.round(x * 0.30), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
+		canvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
+
+		new ExposureMeter(rect, canvas).render();
 	}
 
 	@SubscribeEvent
