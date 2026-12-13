@@ -31,7 +31,7 @@ public class AutoFocus {
 	private static double targetLensPos = 0.0;
 	private static long lastFrame = 0;
 
-	private static final double LENS_SPEED = 3.0;
+	private static final double LENS_SPEED = 2.0;
 	private static final double FOCUSED_THRESHOLD = 0.001;
 	private static final double MIN_FOCUS_DISTANCE = 0.5;
 
