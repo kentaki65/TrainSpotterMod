@@ -5,12 +5,14 @@ import java.util.Collections;
 import java.util.List;
 
 public class AfSelection {
+	//px / 120
+
 	//SIDE 18px
-	private static final double FRAME_SPACING_SIDE = 0.15;
+	private static final double FRAME_SPACING_SIDE = 0.17;
 
 	//CENTER
-	private static final double FRAME_COL_SPACING_CENTER = 0.15;
-	private static final double FRAME_ROW_SPACING_CENTER = 0.18;
+	private static final double FRAME_COL_SPACING_CENTER = 0.16;
+	private static final double FRAME_ROW_SPACING_CENTER = 0.19;
 
 	private static final List<AfPoint> AF_POINTS = new ArrayList<>();
 	private static final String[] AF_POINT_LAYOUT = {
@@ -55,7 +57,7 @@ public class AfSelection {
 	}
 
 	private static AfPoint getCenterPoint(){
-		int rowCenter = AF_POINT_LAYOUT.length / 2;
+		int rowCenter = (AF_POINT_LAYOUT.length - 1) / 2;
 		int colCenter = AF_POINT_LAYOUT[rowCenter].length() / 2;
 		
 		return AF_POINTS.get(colCenter);
