@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentDriveMode;
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentSSSeconds;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.isActive;
+import static com.kentaki.trainspotter.client.af.AutoFocus.canRelease;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class Shutter {
@@ -35,6 +36,8 @@ public class Shutter {
 	private static final int MAX_PENDING_COUNT = 10;
 
 	private static boolean wasDown = false;
+	private static boolean shotRequested = false;
+
 	private static boolean capturePending = false;
 
 	private static long lastShotTime = 0;
@@ -138,18 +141,24 @@ public class Shutter {
 		long now = System.currentTimeMillis();
 
 		boolean isDown = Mouse.isButtonDown(0);
-		boolean isBlackout = now <= blackoutUntil || shootingFrame;
+		boolean isBlackout = now <= blackoutUntil || shootingFrame && canRelease();
+
+		//押した瞬間か
+		shotRequested = !wasDown && isDown;
+
 		if(isBlackout){
 			mc.entityRenderer.setupOverlayRendering();
 			Gui.drawRect(0, 0, mc.displayWidth, mc.displayHeight, 0xFF000000);
 		}
 
 		boolean willShoot = getCurrentDriveMode() == DriveMode.SINGLE
-			? !wasDown
-			: now - lastShotTime >= getCurrentDriveMode().getInterval();
+			? shotRequested && canRelease()
+			: now - lastShotTime >= getCurrentDriveMode().getInterval() && canRelease();
 
 		if (isActive() && isDown && willShoot && !isBufferFull() && !isBlackout) {
 			shoot();
+
+			shotRequested = false;
 			lastShotTime = now;
 		}
 
