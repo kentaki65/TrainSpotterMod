@@ -1,7 +1,7 @@
 package com.kentaki.trainspotter.client;
-import com.kentaki.trainspotter.client.af.AfOperation;
 import com.kentaki.trainspotter.client.af.AfPoint;
-import com.kentaki.trainspotter.client.af.AfStatus;
+import com.kentaki.trainspotter.client.gui.TextRenderer;
+import com.kentaki.trainspotter.client.gui.ViewRect;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -14,12 +14,9 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
-import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
-import static com.kentaki.trainspotter.client.af.AutoFocus.getAfStatus;
-import static com.kentaki.trainspotter.client.af.AutoFocus.getFocusDistance;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
-import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
+import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderRenderer {
@@ -70,15 +67,48 @@ public class ViewfinderRenderer {
 			color
 		);
 	}
-	private static void drawAfPoints(int centerWidth, int centerHeight, ScaledResolution scale) {
+	private static void drawGrids(ViewRect rect) {
+		int splitX = 6;
+		int splitY = 4;
+		int lineWidth = 1;
+
+		double dtX = rect.getWidth() / splitX;
+		double dtY = rect.getHeight() / splitY;
+
+		int left = (int) rect.getTopLeftX();
+		int top = (int) rect.getTopLeftY();
+		int right = (int) rect.getRight();
+		int bottom = (int) rect.getBottom();
+
+		// 縦線
+		for (int i = 1; i < splitX; i++) {
+			int x = (int) (left + dtX * i);
+			Gui.drawRect(x, top, x + lineWidth, bottom, 0xFF000000);
+		}
+
+		// 横線
+		for (int i = 1; i < splitY; i++) {
+			int y = (int) (top + dtY * i);
+			Gui.drawRect(left, y, right, y + lineWidth, 0xFF000000);
+		}
+	}
+	private static void drawAfPoints(ViewRect rect) {
 		List<AfPoint> points = getAFPoints();
 		for(AfPoint point : points) {
 			drawFrame(
-				(int) (centerWidth + point.getShiftX() * scale.getScaledHeight() / 2.0),
-				(int) (centerHeight + point.getShiftY() * scale.getScaledHeight() / 2.0),
+				(int) (rect.getCenterX() + point.getShiftX() * rect.getHeight() / 2.0),
+				(int) (rect.getCenterY() + point.getShiftY() * rect.getHeight() / 2.0),
 				point
 			);
 		}
+	}
+
+	private static void drawInfoBar(ViewRect rect) {
+		double centerY = rect.getTopLeftY() + rect.getHeight() + (40 - mc.fontRenderer.FONT_HEIGHT) / 2.0;
+
+		new TextRenderer(0.25, centerY, rect).draw(getCurrentSSValue());
+		new TextRenderer(0.32, centerY, rect).draw(String.valueOf(getCurrentApertureValue()));
+		new TextRenderer(0.70, centerY, rect).draw(String.valueOf(getCurrentIsoValue()));
 	}
 
 	@SubscribeEvent
@@ -90,34 +120,19 @@ public class ViewfinderRenderer {
 		int width = scale.getScaledWidth();
 		int height = scale.getScaledHeight();
 
-		int centerWidth = width / 2;
-		int centerHeight = height / 2;
+		ViewRect rect = ViewRect.create(width, height, 20, 40);
+		if(rect == null) return;
 
-		//col = 横(x)
-		//row = 縦(y)
-		drawAfPoints(centerWidth, centerHeight, scale);
+		//ファインダーを貼る
+		pasteTexture(rect);
 
-		AfStatus afstate = getAfStatus();
-		String afstr = afstate == AfStatus.IDLE
-			? "" : afstate == AfStatus.FOCUSED
-			? "●" : "◯";
+		//グリッドを書く
+		//drawGrids(rect);
 
-		double dist = getFocusDistance();
-		String diststr = Double.isInfinite(dist)
-			? "inf"
-			: String.valueOf(dist);
+		//col = 横(x) row = 縦(y)
+		drawAfPoints(rect);
 
-		mc.fontRenderer.drawStringWithShadow("ISO " + getCurrentIsoValue(), centerWidth, height - 30, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("SS " + getCurrentSSValue(), centerWidth, height - 40, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("F " + getCurrentApertureValue(), centerWidth, height - 50, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow("AF Drive Mode " + getCurrentDriveMode().getLabel(), centerWidth, height - 60, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow(isBufferFull() ? "Busy" : "",  centerWidth, height - 70, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow(afstr,  centerWidth, height - 80, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow(diststr,  centerWidth, height - 90, 0xFFFFFF);
-		mc.fontRenderer.drawStringWithShadow(getAfOperation() == AfOperation.AI_SERVO ? "AF SERVO" : "ONE SHOT",  centerWidth, height - 100, 0xFFFFFF);
-
-		if (isHalfPressed()) {
-			mc.fontRenderer.drawStringWithShadow("AF", centerWidth, 0, 0xFFFFFF);
-		}
+		//下のバーを書く
+		drawInfoBar(rect);
 	}
 }
