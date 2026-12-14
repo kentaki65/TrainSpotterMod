@@ -34,7 +34,6 @@ public class MeterCanvas {
 	private int getY(RENDER_ROW pos){
 		return topHeight + pos.getIndex() * perRowHeight;
 	}
-
 	public void fillRect(int x, int width, RENDER_ROW startRow, int rowCount){
 		int left = x - width / 2;
 		int top = getY(startRow);
@@ -47,7 +46,6 @@ public class MeterCanvas {
 			0xFFFFFFFF
 		);
 	}
-
 	public void drawText(int x, String text, RENDER_ROW startRow, int rowCount){
 		int drawHeight = rowCount * perRowHeight;
 		float scale = drawHeight / 7.0f;
@@ -63,15 +61,5 @@ public class MeterCanvas {
 		mc.fontRenderer.drawString(text, 0, 0, 0xFFFFFFFF);
 
 		GlStateManager.popMatrix();
-	}
-
-	void drawIndicator(int x, int width, RENDER_ROW startRow, int rowCount, boolean up){
-		int left = x - width / 2;
-		int top = getY(startRow);
-
-	}
-
-	void drawSign(int x, RENDER_ROW startRow, int rowCount, boolean isPositive){
-
 	}
 }
