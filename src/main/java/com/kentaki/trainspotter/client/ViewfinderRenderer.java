@@ -6,6 +6,7 @@ import com.kentaki.trainspotter.client.gui.ViewRect;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -109,18 +110,40 @@ public class ViewfinderRenderer {
 		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0));
 		int x = (int) (rect.getTopLeftX() + rect.getWidth());
 
-		Gui.drawRect(0, baseY, 5, baseY + fontHeight, 0xFF000000);
-
 		MeterCanvas canvas = new MeterCanvas(baseY, fontHeight);
 
-		String SSString = getCurrentSSValue() + (getCurrentSSSeconds() >= 1.0 ? "" : "\"");
-
-		canvas.drawText((int) Math.round(x * 0.30), SSString, RENDER_ROW.TOP_QUARTER, 4);
+		canvas.drawText((int) Math.round(x * 0.30), getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
 		canvas.drawText((int) Math.round(x * 0.45), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
-		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.UPPER_MIDDLE_QUARTER, 2);
+		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.UPPER_MIDDLE_QUARTER, 2, false);
 		canvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
 
 		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);
+	}
+
+	@SubscribeEvent
+	public static void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
+		if (!isActive()) return;
+
+		switch (event.getType()) {
+			case HOTBAR:
+			case HEALTH:
+			case FOOD:
+			case ARMOR:
+			case EXPERIENCE:
+			case AIR:
+				event.setCanceled(true);
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	@SubscribeEvent
+	public static void onRenderHand(RenderHandEvent event) {
+		if (!isActive()) return;
+
+		event.setCanceled(true);
 	}
 
 	@SubscribeEvent
