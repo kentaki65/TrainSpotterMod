@@ -1,5 +1,8 @@
 package com.kentaki.trainspotter.client;
 
+import com.kentaki.trainspotter.client.gui.font.FontLoader;
+import com.kentaki.trainspotter.client.gui.font.FontRenderer;
+import com.kentaki.trainspotter.client.gui.font.FontTexture;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.KeyBinding;
@@ -18,6 +21,8 @@ import static com.kentaki.trainspotter.client.af.AfSetting.updateAfOperation;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
+	public static FontRenderer font;
+
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
 	);
@@ -55,6 +60,15 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_AFOPERATION_MODE_KEY);
+	}
+
+	public static void fontInit() throws Exception{
+		FontTexture texture = FontLoader.load(
+			"fonts/DSEG7ClassicMini-Bold.ttf",
+			24F
+		);
+
+		font = new FontRenderer(texture);
 	}
 
 	@SubscribeEvent
