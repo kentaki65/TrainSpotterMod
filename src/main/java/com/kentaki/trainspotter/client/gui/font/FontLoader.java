@@ -70,6 +70,11 @@ public class FontLoader {
 			int height = metrics.getHeight();
 
 			if (x + width + 2 >= TEXTURE_WIDTH) {
+				x = 1;
+				y += height + 2;
+			}
+
+			if (x + width + 2 >= TEXTURE_WIDTH) {
 				throw new IllegalStateException("Font texture is too small");
 			}
 
