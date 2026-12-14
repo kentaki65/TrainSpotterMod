@@ -104,19 +104,23 @@ public class ViewfinderRenderer {
 		}
 	}
 	private static void drawInfoBar(ViewRect rect) {
-		int fontHeight = 14;
-		int offset = 5;
+		int fontHeight = 16;
 
-		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0) - offset);
+		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0));
 		int x = (int) (rect.getTopLeftX() + rect.getWidth());
+
+		Gui.drawRect(0, baseY, 5, baseY + fontHeight, 0xFF000000);
 
 		MeterCanvas canvas = new MeterCanvas(baseY, fontHeight);
 
-		canvas.drawText((int) Math.round(x * 0.15), getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
-		canvas.drawText((int) Math.round(x * 0.30), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
+		String SSString = getCurrentSSValue() + (getCurrentSSSeconds() >= 1.0 ? "" : "\"");
+
+		canvas.drawText((int) Math.round(x * 0.30), SSString, RENDER_ROW.TOP_QUARTER, 4);
+		canvas.drawText((int) Math.round(x * 0.45), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
+		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.UPPER_MIDDLE_QUARTER, 2);
 		canvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
 
-		new ExposureMeter(rect, canvas).render();
+		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);
 	}
 
 	@SubscribeEvent
