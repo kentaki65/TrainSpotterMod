@@ -64,7 +64,7 @@ public class ViewfinderHandler {
 
 	public static void fontInit() throws Exception{
 		FontTexture texture = FontLoader.load(
-			"fonts/DSEG7ClassicMini-Bold.ttf",
+			"fonts/7seg.ttf",
 			24F
 		);
 
