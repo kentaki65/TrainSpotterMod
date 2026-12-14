@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 
+import static com.kentaki.trainspotter.client.ViewfinderHandler.font;
+
 public class MeterCanvas {
 	public enum RENDER_ROW {
 		TOP_QUARTER(0),
@@ -47,9 +49,16 @@ public class MeterCanvas {
 		);
 	}
 	public void drawText(int x, String text, RENDER_ROW startRow, int rowCount){
+		drawText(x, text, startRow, rowCount, true);
+	}
+
+	public void drawText(int x, String text, RENDER_ROW startRow, int rowCount, boolean useFont) {
 		int drawHeight = rowCount * perRowHeight;
 		float scale = drawHeight / 7.0f;
-		int textWidth = mc.fontRenderer.getStringWidth(text);
+
+		float textWidth = useFont
+			? font.getStringWidth(text)
+			: mc.fontRenderer.getStringWidth(text);
 
 		float left = x - (textWidth - 1) * scale / 2;
 		float top = getY(startRow);
@@ -58,7 +67,11 @@ public class MeterCanvas {
 		GlStateManager.translate(left, top, 0);
 		GlStateManager.scale(scale, scale, 1);
 
-		mc.fontRenderer.drawString(text, 0, 0, 0xFFFFFFFF);
+		if(useFont) {
+			font.drawString(text, 0, 0);
+		}else{
+			mc.fontRenderer.drawString(text, 0, 0, 0xFFFFFFFF);
+		}
 
 		GlStateManager.popMatrix();
 	}
