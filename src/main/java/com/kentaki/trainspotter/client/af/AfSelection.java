@@ -52,7 +52,7 @@ public class AfSelection {
 		selectedPoint = getCenterPoint();
 	}
 
-	public static List<AfPoint> getAFPoints() {
+	public static List<AfPoint> getAllAFPoints() {
 		return Collections.unmodifiableList(AF_POINTS);
 	}
 
@@ -98,7 +98,7 @@ public class AfSelection {
 		}
 	}
 
-	static AfPoint getSelectedPoint() {
+	public static AfPoint getSelectedPoint() {
 		return selectedPoint;
 	}
 	public static boolean isSelected(AfPoint point) {

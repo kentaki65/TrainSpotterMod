@@ -17,6 +17,7 @@ import java.util.List;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
+import static com.kentaki.trainspotter.client.af.AfSetting.getAFPoints;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 
 import com.kentaki.trainspotter.client.gui.MeterCanvas.RENDER_ROW;
@@ -31,8 +32,8 @@ public class ViewfinderRenderer {
 
 	//下に行くほどYが大きくなる
 	//右に行くほどXが大きくなる
-	private static void drawFrame(int centerWidth, int centerHeight, AfPoint point) {
-		int color = isSelected(point) ? 0xFFFF0000 : 0xFF00FF00;
+	private static void drawFrame(int centerWidth, int centerHeight, int color) {
+		//int color = isSelected(point) ? 0xFFFF0000 : 0xFF00FF00;
 		//上辺
 		Gui.drawRect(
 			centerWidth - INNER_RADIUS,
@@ -95,17 +96,24 @@ public class ViewfinderRenderer {
 		}
 	}
 	private static void drawAfPoints(ViewRect rect) {
-		List<AfPoint> points = getAFPoints();
-		for(AfPoint point : points) {
+		List<AfPoint> allAFPoints = getAllAFPoints();
+		List<AfPoint> activePoints = getAFPoints().getActivePoints(allAFPoints, getSelectedPoint());
+
+		for(AfPoint point : allAFPoints) {
+			int color = isSelected(point)
+				? 0xFFFF0000 //赤
+				: activePoints.contains(point)
+				? 0xFFFFFF00 : 0xFF00FF00; //黄色 と 緑
+
 			drawFrame(
 				(int) (rect.getCenterX() + point.getShiftX() * rect.getHeight() / 2.0),
 				(int) (rect.getCenterY() + point.getShiftY() * rect.getHeight() / 2.0),
-				point
+				color
 			);
 		}
 	}
 	private static void drawInfoBar(ViewRect rect) {
-		int fontHeight = 16;
+		int fontHeight = 12;
 
 		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0));
 		int x = (int) (rect.getTopLeftX() + rect.getWidth());
@@ -114,7 +122,7 @@ public class ViewfinderRenderer {
 
 		canvas.drawText((int) Math.round(x * 0.30), getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
 		canvas.drawText((int) Math.round(x * 0.45), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
-		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.UPPER_MIDDLE_QUARTER, 2, false);
+		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.TOP_QUARTER, 2, false);
 		canvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
 
 		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);

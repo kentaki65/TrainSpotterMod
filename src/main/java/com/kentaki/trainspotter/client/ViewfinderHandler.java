@@ -17,6 +17,7 @@ import org.lwjgl.input.Mouse;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
+import static com.kentaki.trainspotter.client.af.AfSetting.updateAfMode;
 import static com.kentaki.trainspotter.client.af.AfSetting.updateAfOperation;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
@@ -26,12 +27,17 @@ public class ViewfinderHandler {
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
 	);
+
 	private static final KeyBinding TOGGLE_DRIVE_MODE_KEY = new KeyBinding(
 		"toggle drive mode", Keyboard.KEY_R, Tags.MOD_NAME
 	);
 	private static final KeyBinding TOGGLE_AFOPERATION_MODE_KEY = new KeyBinding(
 		"toggle af operation mode", Keyboard.KEY_G, Tags.MOD_NAME
 	);
+	private static final KeyBinding TOGGLE_AF_MODE_KEY = new KeyBinding(
+		"toggle af mode mode", Keyboard.KEY_H, Tags.MOD_NAME
+	);
+
 	private static final KeyBinding LEFT_KEY = new KeyBinding(
 		"move left frame", Keyboard.KEY_LEFT, Tags.MOD_NAME
 	);
@@ -60,6 +66,7 @@ public class ViewfinderHandler {
 		ClientRegistry.registerKeyBinding(DOWN_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_DRIVE_MODE_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_AFOPERATION_MODE_KEY);
+		ClientRegistry.registerKeyBinding(TOGGLE_AF_MODE_KEY);
 	}
 
 	public static void fontInit() throws Exception{
@@ -95,6 +102,10 @@ public class ViewfinderHandler {
 
 		if(TOGGLE_AFOPERATION_MODE_KEY.isPressed() && isActive()) {
 			updateAfOperation();
+		}
+
+		if(TOGGLE_AF_MODE_KEY.isPressed() && isActive()) {
+			updateAfMode();
 		}
 	}
 
