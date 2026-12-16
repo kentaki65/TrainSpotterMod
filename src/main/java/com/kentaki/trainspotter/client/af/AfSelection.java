@@ -27,24 +27,32 @@ public class AfSelection {
 
 	static {
 		for (int rowIndex = 0; rowIndex < AF_POINT_LAYOUT.length; rowIndex++) {
+			int groupIndex = 0;
+
 			for (int colIndex = 0; colIndex < AF_POINT_LAYOUT[rowIndex].length(); colIndex++) {
 				int row = rowIndex - AF_POINT_LAYOUT.length / 2;
 				int col = colIndex - AF_POINT_LAYOUT[rowIndex].length() / 2;
-				char str = AF_POINT_LAYOUT[rowIndex].charAt(colIndex);
+				char symbol = AF_POINT_LAYOUT[rowIndex].charAt(colIndex);
 
 				double shiftX;
 				double shiftY;
 
-				if(str == 'C'){ //Center
+				if(symbol == '.'){
+					groupIndex++;
+				}
+
+				AFGroup group = AFGroup.values()[groupIndex];
+
+				if(symbol == 'C'){ //Center
 					shiftX = col * FRAME_COL_SPACING_CENTER;
 					shiftY = row * FRAME_ROW_SPACING_CENTER;
 
-					AF_POINTS.add(new AfPoint(row, col, shiftX, shiftY, AFGroup.CENTER));
-				}else if(str == 'S'){ //Side
+					AF_POINTS.add(new AfPoint(row, col, shiftX, shiftY, group));
+				}else if(symbol == 'S'){ //Side
 					shiftX = col * FRAME_SPACING_SIDE;
 					shiftY = row * FRAME_SPACING_SIDE;
 
-					AF_POINTS.add(new AfPoint(row, col, shiftX, shiftY, AFGroup.SIDE));
+					AF_POINTS.add(new AfPoint(row, col, shiftX, shiftY, group));
 				}
 			}
 		}
