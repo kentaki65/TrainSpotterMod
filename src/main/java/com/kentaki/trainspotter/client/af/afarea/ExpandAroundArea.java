@@ -1,9 +1,12 @@
-package com.kentaki.trainspotter.client.af;
+package com.kentaki.trainspotter.client.af.afarea;
+
+import com.kentaki.trainspotter.client.af.AfPoint;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ExpandCrossArea implements AfAreaMode{
+public class ExpandAroundArea implements AfAreaMode{
+
 	private static List<AfPoint> getAroundPoints(
 		AfPoint selectedPoint,
 		List<AfPoint> allPoints
@@ -14,11 +17,10 @@ public class ExpandCrossArea implements AfAreaMode{
 		List<AfPoint> aroundPoints = new ArrayList<>();
 
 		for (AfPoint point : allPoints) {
-			int distance =
-				Math.abs(point.getRow() - baseRow)
-					+ Math.abs(point.getCol() - baseCol);
+			int diffCol = Math.abs(point.getCol() - baseCol);
+			int diffRow = Math.abs(point.getRow() - baseRow);
 
-			if (distance == 1) {
+			if (diffRow <= 1 && diffCol <= 1 && (diffRow != 0 || diffCol != 0)) {
 				aroundPoints.add(point);
 			}
 		}
@@ -27,15 +29,17 @@ public class ExpandCrossArea implements AfAreaMode{
 	}
 
 	@Override
-	public String getLavel() {
-		return "EXPAND";
+	public String getLabel() {
+		return "EXPAND AROUND";
 	}
 
 	@Override
-	public List<AfPoint> getActivePoints(
-		List<AfPoint> allPoints,
-		AfPoint selectedPoint
-	) {
+	public AfMeasureMode getMeasureMode() {
+		return AfMeasureMode.SELECTED_FIRST;
+	}
+
+	@Override
+	public List<AfPoint> getActivePoints(List<AfPoint> allPoints, AfPoint selectedPoint) {
 		List<AfPoint> activePoints = new ArrayList<>();
 		activePoints.add(selectedPoint);
 
