@@ -1,5 +1,6 @@
 package com.kentaki.trainspotter.client;
 import com.kentaki.trainspotter.client.af.AfPoint;
+import com.kentaki.trainspotter.client.af.AfStatus;
 import com.kentaki.trainspotter.client.gui.ExposureMeter;
 import com.kentaki.trainspotter.client.gui.MeterCanvas;
 import com.kentaki.trainspotter.client.gui.ViewRect;
@@ -15,9 +16,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
+import static com.kentaki.trainspotter.client.Shutter.getPendingCount;
+import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
-import static com.kentaki.trainspotter.client.af.AfSetting.getAFPoints;
+import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
+import static com.kentaki.trainspotter.client.af.AutoFocus.getAfStatus;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 
 import com.kentaki.trainspotter.client.gui.MeterCanvas.RENDER_ROW;
@@ -28,48 +32,51 @@ public class ViewfinderRenderer {
 	private static final int LINE_WIDTH = 1;
 
 	//AFポイントで中心から枠線までの距離
-	private static final int INNER_RADIUS = 6;
+	private static final int INNER_RADIUS_UNFOCUSED = 2;
+	private static final int INNER_RADIUS_FOCUSED = 6;
 
 	//下に行くほどYが大きくなる
 	//右に行くほどXが大きくなる
-	private static void drawFrame(int centerWidth, int centerHeight, int color) {
-		//int color = isSelected(point) ? 0xFFFF0000 : 0xFF00FF00;
+	private static void drawFrame(int centerWidth, int centerHeight, int radius) {
+		int color = 0xFF000000;
+
 		//上辺
 		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight - INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight - INNER_RADIUS + LINE_WIDTH,
+			centerWidth - radius,
+			centerHeight - radius,
+			centerWidth + radius,
+			centerHeight - radius + LINE_WIDTH,
 			color
 		);
 
 		//底辺
 		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight + INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight + INNER_RADIUS - LINE_WIDTH,
+			centerWidth - radius,
+			centerHeight + radius,
+			centerWidth + radius,
+			centerHeight + radius - LINE_WIDTH,
 			color
 		);
 
 		//左
 		Gui.drawRect(
-			centerWidth - INNER_RADIUS,
-			centerHeight - INNER_RADIUS,
-			centerWidth - INNER_RADIUS + LINE_WIDTH,
-			centerHeight + INNER_RADIUS,
+			centerWidth - radius,
+			centerHeight - radius,
+			centerWidth - radius + LINE_WIDTH,
+			centerHeight + radius,
 			color
 		);
 
 		//右
 		Gui.drawRect(
-			centerWidth + INNER_RADIUS - LINE_WIDTH,
-			centerHeight - INNER_RADIUS,
-			centerWidth + INNER_RADIUS,
-			centerHeight + INNER_RADIUS,
+			centerWidth + radius - LINE_WIDTH,
+			centerHeight - radius,
+			centerWidth + radius,
+			centerHeight + radius,
 			color
 		);
 	}
+
 	private static void drawGrids(ViewRect rect) {
 		int splitX = 6;
 		int splitY = 4;
@@ -97,18 +104,15 @@ public class ViewfinderRenderer {
 	}
 	private static void drawAfPoints(ViewRect rect) {
 		List<AfPoint> allAFPoints = getAllAFPoints();
-		List<AfPoint> activePoints = getAFPoints().getActivePoints(allAFPoints, getSelectedPoint());
+		List<AfPoint> activePoints = getAreaMode().getActivePoints(allAFPoints, getSelectedPoint());
 
 		for(AfPoint point : allAFPoints) {
-			int color = isSelected(point)
-				? 0xFFFF0000 //赤
-				: activePoints.contains(point)
-				? 0xFFFFFF00 : 0xFF00FF00; //黄色 と 緑
+			int radius = activePoints.contains(point) ? INNER_RADIUS_FOCUSED : INNER_RADIUS_UNFOCUSED;
 
 			drawFrame(
 				(int) (rect.getCenterX() + point.getShiftX() * rect.getHeight() / 2.0),
 				(int) (rect.getCenterY() + point.getShiftY() * rect.getHeight() / 2.0),
-				color
+				radius
 			);
 		}
 	}
@@ -120,10 +124,43 @@ public class ViewfinderRenderer {
 
 		MeterCanvas canvas = new MeterCanvas(baseY, fontHeight);
 
-		canvas.drawText((int) Math.round(x * 0.30), getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
-		canvas.drawText((int) Math.round(x * 0.45), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
-		canvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.TOP_QUARTER, 2, false);
-		canvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
+		AfStatus afstate = getAfStatus();
+		String afstr = (afstate == AfStatus.FAILED || afstate == AfStatus.IDLE) ? "" : afstate == AfStatus.FOCUSING ? "◯" : afstate == AfStatus.FOCUSED ? "●" : "";
+
+		canvas.drawText(
+			(int) Math.round(x * 0.30),
+			isBufferFull() ? "buSY" : getCurrentSSValue(),
+			RENDER_ROW.TOP_QUARTER, 4
+		);
+
+		canvas.drawText(
+			(int) Math.round(x * 0.45),
+			String.valueOf(getCurrentApertureValue()),
+			RENDER_ROW.TOP_QUARTER, 4
+		);
+
+		canvas.drawText(
+			(int) Math.round(x * 0.78),
+			"ISO",
+			RENDER_ROW.TOP_QUARTER, 2, false
+		);
+
+		canvas.drawText(
+			(int) Math.round(x * 0.85),
+			String.valueOf(getCurrentIsoValue()),
+			RENDER_ROW.TOP_QUARTER, 4
+		);
+
+		canvas.drawText(
+			(int) Math.round(x * 0.95),
+			"[" + getPendingCount() + "]",
+			RENDER_ROW.TOP_QUARTER, 4
+		);
+
+		canvas.drawText(
+			x, afstr, RENDER_ROW.TOP_QUARTER,
+			4, false
+		);
 
 		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);
 	}
