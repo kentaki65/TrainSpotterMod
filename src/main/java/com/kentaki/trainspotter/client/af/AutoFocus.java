@@ -1,6 +1,8 @@
 
 package com.kentaki.trainspotter.client.af;
 
+import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
+import com.kentaki.trainspotter.client.af.afarea.AfMeasureMode;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -14,10 +16,13 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.OptionalDouble;
 
+import static com.kentaki.trainspotter.client.af.AfSelection.getAllAFPoints;
 import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.isHalfPressed;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
+import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class AutoFocus {
@@ -93,19 +98,64 @@ public class AutoFocus {
 		return operation == AfOperation.AI_SERVO;
 	}
 
-	private static boolean measure() {
-		AfPoint selectedPoint = getSelectedPoint();
-		FocusRay ray = FocusRay.create(selectedPoint);
+	private static OptionalDouble measureNearest(List<AfPoint> activePoints) {
+		double minDistance = Double.POSITIVE_INFINITY;
+		AfPoint minPoint = null;
 
-		RayTraceResult result = raycast(ray);
+		for (AfPoint point : activePoints) {
+			OptionalDouble measuredDistance = measureDepth(point);
 
-		if (result == null) {
-			afStatus = AfStatus.FAILED;
-			return false;
+			if (measuredDistance.isPresent() && measuredDistance.getAsDouble() < minDistance) {
+				minDistance = measuredDistance.getAsDouble();
+				minPoint = point;
+			}
 		}
 
-		targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, ray.depthOf(result.hitVec));
-		return true;
+		if (minPoint == null) {
+			return OptionalDouble.empty();
+		}
+
+		return OptionalDouble.of(minDistance);
+	}
+
+	private static OptionalDouble measureDepth(AfPoint point) {
+		FocusRay ray = FocusRay.create(point);
+		RayTraceResult result = raycast(ray);
+
+		if (result == null) return OptionalDouble.empty();
+
+		return OptionalDouble.of(ray.depthOf(result.hitVec));
+	}
+
+	private static boolean measure() {
+		AfAreaMode areaMode = getAreaMode();
+
+		List<AfPoint> activePoints = areaMode.getActivePoints(getAllAFPoints(), getSelectedPoint());
+		AfMeasureMode afMeasureMode = areaMode.getMeasureMode();
+
+		if (afMeasureMode == AfMeasureMode.NEAREST_FIRST) {
+			OptionalDouble measure = measureNearest(activePoints);
+			if (!measure.isPresent()) return false;
+
+			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, measure.getAsDouble());
+			return true;
+		}
+
+		AfPoint selectedPoint = activePoints.get(0);
+		OptionalDouble selectedDepth = measureDepth(selectedPoint);
+
+		if (selectedDepth.isPresent()) {
+			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, selectedDepth.getAsDouble());
+			return true;
+		}
+
+		OptionalDouble nearestDepth = measureNearest(activePoints.subList(1, activePoints.size()));
+		if (nearestDepth.isPresent()) {
+			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, nearestDepth.getAsDouble());
+			return true;
+		}
+
+		return false;
 	}
 
 	private static void moveFocus(double dt) {
@@ -139,10 +189,9 @@ public class AutoFocus {
 
 		if (shouldMeasure()) {
 			boolean result = measure();
-			if(result){
-				afStatus = AfStatus.FOCUSING;
+			if (result) {
 				moveFocus(dt);
-			}else{
+			} else {
 				afStatus = AfStatus.FAILED;
 			}
 		}
