@@ -6,25 +6,25 @@ public class AfPoint {
 	private final double shiftX;
 	private final double shiftY;
 
-	private final AFGroup type;
+	private final AFGroup group;
 
-	AfPoint(int row, int col, double shiftX, double shiftY, AFGroup type) {
+	AfPoint(int row, int col, double shiftX, double shiftY, AFGroup group) {
 		this.row = row;
 		this.col = col;
 		this.shiftX = shiftX;
 		this.shiftY = shiftY;
-		this.type = type;
+		this.group = group;
 	}
 
-	int getRow() {
+	public int getRow() {
 		return row;
 	}
-	int getCol() {
+	public int getCol() {
 		return col;
 	}
 
-	AFGroup getGroup() {
-		return type;
+	public AFGroup getGroup() {
+		return group;
 	}
 
 	public double getShiftX() {
