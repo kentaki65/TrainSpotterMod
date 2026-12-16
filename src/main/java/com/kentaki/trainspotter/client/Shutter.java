@@ -33,7 +33,7 @@ public class Shutter {
 	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
 	private static final AtomicInteger PENDING_COUNTER = new AtomicInteger(0);
-	private static final int MAX_PENDING_COUNT = 10;
+	private static final int MAX_PENDING_COUNT = 12;
 
 	private static boolean wasDown = false;
 	private static boolean shotRequested = false;
@@ -57,6 +57,10 @@ public class Shutter {
 
 	public static boolean isBufferFull(){
 		return PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
+	}
+
+	public static int getPendingCount() {
+		return MAX_PENDING_COUNT - PENDING_COUNTER.get();
 	}
 
 	private static void capture() {
