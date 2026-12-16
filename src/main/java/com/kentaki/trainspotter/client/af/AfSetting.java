@@ -1,9 +1,6 @@
 package com.kentaki.trainspotter.client.af;
 
-import java.util.List;
-
-import static com.kentaki.trainspotter.client.af.AfSelection.getAllAFPoints;
-import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
+import com.kentaki.trainspotter.client.af.afarea.*;
 
 public class AfSetting {
 	private static AfOperation afOperation = AfOperation.ONE_SHOT;
@@ -11,7 +8,11 @@ public class AfSetting {
 
 	private static final AfAreaMode[] AF_AREA_MODES = new AfAreaMode[]{
 		new SinglePointArea(),
-		new ExpandCrossArea()
+		new ExpandCrossArea(),
+		new ExpandAroundArea(),
+		new ZoneArea(),
+		new LargeZoneArea(),
+		new AllZoneArea()
 	};
 
 	public static void updateAfOperation() {
@@ -23,12 +24,8 @@ public class AfSetting {
 		return afOperation;
 	}
 
-	public static AfAreaMode getAFPoints() {
-		return AF_AREA_MODES[getModeIndex()];
-	}
-
-	public static int getModeIndex() {
-		return modeIndex;
+	public static AfAreaMode getAreaMode() {
+		return AF_AREA_MODES[modeIndex];
 	}
 
 	public static void updateAfMode() {
