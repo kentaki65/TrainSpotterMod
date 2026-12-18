@@ -1,4 +1,5 @@
 package com.kentaki.trainspotter.client;
+
 import com.kentaki.trainspotter.client.af.AfPoint;
 import com.kentaki.trainspotter.client.af.AfStatus;
 import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
@@ -8,6 +9,7 @@ import com.kentaki.trainspotter.client.gui.ExposureMeter;
 import com.kentaki.trainspotter.client.gui.MeterCanvas;
 import com.kentaki.trainspotter.client.gui.ViewRect;
 import com.trainspotter.trainspotter.Tags;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -19,6 +21,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.IntSummaryStatistics;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.kentaki.trainspotter.client.CameraSetting.*;
@@ -27,8 +30,7 @@ import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
-import static com.kentaki.trainspotter.client.af.AutoFocus.getAfStatus;
-import static com.kentaki.trainspotter.client.af.AutoFocus.getFocusedPoint;
+import static com.kentaki.trainspotter.client.af.AutoFocus.*;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 import static org.lwjgl.opengl.GL11.GL_LINE_SMOOTH;
 
@@ -143,27 +145,27 @@ public class ViewfinderRenderer {
 		GlStateManager.enableTexture2D();
 	}
 
-	private static int getInnerRadius(AfPoint point){
+	private static int getInnerRadius(AfPoint point) {
 		AfStatus afStatus = getAfStatus();
-		AfPoint focused = getFocusedPoint();
+		Set<AfPoint> focused = getFocusedPoints();
 		AfMeasureMode measureMode = getAreaMode().getMeasureMode();
 
-			return (focused == point && afStatus == AfStatus.FOCUSED) || (getSelectedPoint() == point && measureMode == AfMeasureMode.SELECTED_FIRST)
-				? INNER_RADIUS_FOCUSED
-				: INNER_RADIUS_UNFOCUSED;
+		return (focused.contains(point) && afStatus == AfStatus.FOCUSED) || (getSelectedPoint() == point && measureMode == AfMeasureMode.SELECTED_FIRST)
+			? INNER_RADIUS_FOCUSED
+			: INNER_RADIUS_UNFOCUSED;
 	}
 
-	private static int screenX(ViewRect rect, AfPoint point){
+	private static int screenX(ViewRect rect, AfPoint point) {
 		return (int) (rect.getCenterX() + point.getShiftX() * rect.getHeight() / 2.0);
 	}
 
-	private static int screenY(ViewRect rect, AfPoint point){
+	private static int screenY(ViewRect rect, AfPoint point) {
 		return (int) (rect.getCenterY() + point.getShiftY() * rect.getHeight() / 2.0);
 	}
 
-	private static void drawZoneBrackets(ViewRect rect){
+	private static void drawZoneBrackets(ViewRect rect) {
 		AfAreaMode areaMode = getAreaMode();
-		if(!areaMode.showsBrackets()) return;
+		if (!areaMode.showsBrackets()) return;
 
 		boolean isAllZone = areaMode instanceof AllZoneArea;
 		AfPoint selectedPoint = getSelectedPoint();
@@ -183,7 +185,7 @@ public class ViewfinderRenderer {
 
 		int left = statsX.getMin() - INNER_RADIUS_FOCUSED;
 		int right = statsX.getMax() + INNER_RADIUS_FOCUSED;
-		int top = statsY.getMin()	 - INNER_RADIUS_FOCUSED;
+		int top = statsY.getMin() - INNER_RADIUS_FOCUSED;
 		int bottom = statsY.getMax() + INNER_RADIUS_FOCUSED;
 		int margin = 3;
 
@@ -205,7 +207,7 @@ public class ViewfinderRenderer {
 	private static void drawAfPoints(ViewRect rect) {
 		List<AfPoint> allAFPoints = getAllAFPoints();
 
-		for(AfPoint point : allAFPoints) {
+		for (AfPoint point : allAFPoints) {
 			int radius = getInnerRadius(point);
 			drawFrame(screenX(rect, point), screenY(rect, point), radius);
 		}
@@ -258,6 +260,20 @@ public class ViewfinderRenderer {
 		);
 
 		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);
+
+		double dist = getFocusDistance();
+
+		String diststr = Double.isInfinite(dist)
+			? "inf"
+			: String.valueOf(dist);
+
+		Minecraft.getMinecraft().fontRenderer
+			.drawStringWithShadow(
+				diststr,
+				(float) rect.getCenterY(),
+				(float) (rect.getHeight() - 90),
+				0xFFFFFF
+			);
 	}
 
 	@SubscribeEvent
@@ -296,13 +312,10 @@ public class ViewfinderRenderer {
 		int height = scale.getScaledHeight();
 
 		ViewRect rect = ViewRect.create(width, height, 20, 40);
-		if(rect == null) return;
+		if (rect == null) return;
 
 		//ファインダーを貼る
 		pasteTexture(rect);
-
-		//グリッドを書く
-		//drawGrids(rect);
 
 		//col = 横(x) row = 縦(y)
 		drawAfPoints(rect);
