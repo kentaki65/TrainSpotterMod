@@ -71,44 +71,14 @@ public class AfSelection {
 		return AF_POINTS.get(colCenter);
 	};
 
-	public static void movePoint( int rowDelta, int colDelta) {
-		int baseCol = selectedPoint.getCol();
-		int baseRow = selectedPoint.getRow();
-
-		AfPoint best = null;
-		int bestDist = Integer.MAX_VALUE;
-
-		for (AfPoint point : AF_POINTS) {
-			int dist;
-
-			if (colDelta != 0) {
-				if (point.getRow() != baseRow) continue;
-				dist = (point.getCol() - baseCol) * colDelta;
-
-			} else if (rowDelta != 0) {
-				if (point.getCol() != baseCol) continue;
-				dist = (point.getRow() - baseRow) * rowDelta;
-
-			} else {
-				continue;
-			}
-
-			if (dist <= 0) continue;
-
-			if (dist < bestDist) {
-				bestDist = dist;
-				best = point;
-			}
-		}
-
-		if (best != null) {
-			selectedPoint = best;
-		}
-	}
-
 	public static AfPoint getSelectedPoint() {
 		return selectedPoint;
 	}
+
+	public static void setSelectedPoint(AfPoint selectedPoint) {
+		AfSelection.selectedPoint = selectedPoint;
+	}
+
 	public static boolean isSelected(AfPoint point) {
 		return point == selectedPoint;
 	}
