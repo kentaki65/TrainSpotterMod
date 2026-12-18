@@ -1,5 +1,7 @@
 package com.kentaki.trainspotter.client;
 
+import com.kentaki.trainspotter.client.af.AfPoint;
+import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
 import com.kentaki.trainspotter.client.gui.font.FontLoader;
 import com.kentaki.trainspotter.client.gui.font.FontRenderer;
 import com.kentaki.trainspotter.client.gui.font.FontTexture;
@@ -15,10 +17,11 @@ import org.lwjgl.input.Keyboard;
 import net.minecraftforge.client.event.MouseEvent;
 import org.lwjgl.input.Mouse;
 
+import java.util.List;
+
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
-import static com.kentaki.trainspotter.client.af.AfSetting.updateAfMode;
-import static com.kentaki.trainspotter.client.af.AfSetting.updateAfOperation;
+import static com.kentaki.trainspotter.client.af.AfSetting.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class ViewfinderHandler {
@@ -80,20 +83,29 @@ public class ViewfinderHandler {
 
 	@SubscribeEvent
 	public static void onKeyInput(InputEvent.KeyInputEvent event) {
+		AfAreaMode areaMode = getAreaMode();
+
+		AfPoint selectedPoint = getSelectedPoint();
+		List<AfPoint> allPoints = getAllAFPoints();
+
 		if (LEFT_KEY.isPressed() && isActive()) {
-			movePoint(0, -1);
+			AfPoint point = areaMode.movePoint(selectedPoint, allPoints, 0, -1);
+			setSelectedPoint(point);
 		}
 
 		if (RIGHT_KEY.isPressed() && isActive()) {
-			movePoint(0, 1);
+			AfPoint point = areaMode.movePoint(selectedPoint, allPoints,0, 1);
+			setSelectedPoint(point);
 		}
 
 		if (UP_KEY.isPressed() && isActive()) {
-			movePoint(-1, 0);
+			AfPoint point = areaMode.movePoint(selectedPoint, allPoints,-1, 0);
+			setSelectedPoint(point);
 		}
 
 		if (DOWN_KEY.isPressed() && isActive()) {
-			movePoint(1, 0);
+			AfPoint point = areaMode.movePoint(selectedPoint, allPoints,1, 0);
+			setSelectedPoint(point);
 		}
 
 		if(TOGGLE_DRIVE_MODE_KEY.isPressed() && isActive()) {
