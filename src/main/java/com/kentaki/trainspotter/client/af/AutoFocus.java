@@ -16,7 +16,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.OptionalDouble;
+import java.util.Optional;
 
 import static com.kentaki.trainspotter.client.af.AfSelection.getAllAFPoints;
 import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
@@ -31,6 +31,7 @@ public class AutoFocus {
 	private static final int MAX_DISTANCE = 128;
 
 	private static AfStatus afStatus = AfStatus.IDLE;
+	private static AfPoint focusedPoint = null;
 
 	private static double currentLensPos = 0.0;
 	private static double targetLensPos = 0.0;
@@ -86,6 +87,11 @@ public class AutoFocus {
 		return bestResult;
 	}
 
+	private static void applyTargetLensPos(AfMeasurement measure) {
+		focusedPoint = measure.getPoint();
+		targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, measure.getDepth());
+	}
+
 	private static boolean shouldMeasure() {
 		if (!isHalfPressed()) return false;
 
@@ -98,33 +104,36 @@ public class AutoFocus {
 		return operation == AfOperation.AI_SERVO;
 	}
 
-	private static OptionalDouble measureNearest(List<AfPoint> activePoints) {
+	private static Optional<AfMeasurement> measureNearest(List<AfPoint> activePoints) {
 		double minDistance = Double.POSITIVE_INFINITY;
-		AfPoint minPoint = null;
+		AfMeasurement minPoint = null;
 
 		for (AfPoint point : activePoints) {
-			OptionalDouble measuredDistance = measureDepth(point);
+			Optional<AfMeasurement> measuredDistance = measureDepth(point);
+			if(!measuredDistance.isPresent()) continue;
 
-			if (measuredDistance.isPresent() && measuredDistance.getAsDouble() < minDistance) {
-				minDistance = measuredDistance.getAsDouble();
-				minPoint = point;
+			double depth = measuredDistance.get().getDepth();
+
+			if (depth < minDistance) {
+				minDistance = depth;
+				minPoint = AfMeasurement.create(point, depth);
 			}
 		}
 
 		if (minPoint == null) {
-			return OptionalDouble.empty();
+			return Optional.empty();
 		}
 
-		return OptionalDouble.of(minDistance);
+		return Optional.of(minPoint);
 	}
 
-	private static OptionalDouble measureDepth(AfPoint point) {
+	private static Optional<AfMeasurement> measureDepth(AfPoint point) {
 		FocusRay ray = FocusRay.create(point);
 		RayTraceResult result = raycast(ray);
 
-		if (result == null) return OptionalDouble.empty();
+		if (result == null) return Optional.empty();
 
-		return OptionalDouble.of(ray.depthOf(result.hitVec));
+		return Optional.of(AfMeasurement.create(point, ray.depthOf(result.hitVec)));
 	}
 
 	private static boolean measure() {
@@ -134,24 +143,24 @@ public class AutoFocus {
 		AfMeasureMode afMeasureMode = areaMode.getMeasureMode();
 
 		if (afMeasureMode == AfMeasureMode.NEAREST_FIRST) {
-			OptionalDouble measure = measureNearest(activePoints);
+			Optional<AfMeasurement> measure = measureNearest(activePoints);
 			if (!measure.isPresent()) return false;
 
-			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, measure.getAsDouble());
+			applyTargetLensPos(measure.get());
 			return true;
 		}
 
 		AfPoint selectedPoint = activePoints.get(0);
-		OptionalDouble selectedDepth = measureDepth(selectedPoint);
+		Optional<AfMeasurement> selectedDepth = measureDepth(selectedPoint);
 
 		if (selectedDepth.isPresent()) {
-			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, selectedDepth.getAsDouble());
+			applyTargetLensPos(selectedDepth.get());
 			return true;
 		}
 
-		OptionalDouble nearestDepth = measureNearest(activePoints.subList(1, activePoints.size()));
+		Optional<AfMeasurement> nearestDepth = measureNearest(activePoints.subList(1, activePoints.size()));
 		if (nearestDepth.isPresent()) {
-			targetLensPos = 1.0 / Math.max(MIN_FOCUS_DISTANCE, nearestDepth.getAsDouble());
+			applyTargetLensPos(nearestDepth.get());
 			return true;
 		}
 
@@ -183,6 +192,7 @@ public class AutoFocus {
 		lastFrame = now;
 
 		if (justReleased) {
+			focusedPoint = null;
 			afStatus = AfStatus.IDLE;
 			return;
 		}
@@ -192,6 +202,7 @@ public class AutoFocus {
 			if (result) {
 				moveFocus(dt);
 			} else {
+				focusedPoint = null;
 				afStatus = AfStatus.FAILED;
 			}
 		}
@@ -227,5 +238,9 @@ public class AutoFocus {
 		}
 
 		return false;
+	}
+
+	public static AfPoint getFocusedPoint() {
+		return focusedPoint;
 	}
 }
