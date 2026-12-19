@@ -23,4 +23,6 @@ build
 # other
 eclipse
 run.bat
-./shaders
+/shaders
+/run/
+/.vscode/
