@@ -1,12 +1,10 @@
 package com.kentaki.trainspotter.client.gui;
 
-import net.minecraft.client.Minecraft;
 import com.kentaki.trainspotter.client.gui.MeterCanvas.RENDER_ROW;
 
 import static net.minecraft.util.math.MathHelper.clamp;
 
 public class ExposureMeter {
-	private static final Minecraft mc = Minecraft.getMinecraft();
 	private final MeterCanvas canvas;
 	private final int centerX;
 
