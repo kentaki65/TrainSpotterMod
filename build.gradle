@@ -400,5 +400,20 @@ if (propertyBool('publish_to_curseforge')) {
     }
 }
 
+tasks.register('deployToMods', Copy) {
+    dependsOn 'build'
+
+    def modsDir = 'C:/Users/kenta/AppData/Roaming/.minecraft/mods 1.12/mods'
+
+    doFirst {
+        delete fileTree(modsDir) { include 'trainspotter*.jar' }
+    }
+
+    from layout.buildDirectory.dir('libs')
+    include '*.jar'
+    exclude '*-dev.jar', '*-sources.jar'
+    into modsDir
+}
+
 apply from: 'gradle/scripts/publishing.gradle'
 apply from: 'gradle/scripts/extra.gradle'
