@@ -6,12 +6,15 @@ import com.kentaki.trainspotter.client.gui.font.FontLoader;
 import com.kentaki.trainspotter.client.gui.font.FontRenderer;
 import com.kentaki.trainspotter.client.gui.font.FontTexture;
 import com.trainspotter.trainspotter.Tags;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import org.lwjgl.input.Keyboard;
 import net.minecraftforge.client.event.MouseEvent;
@@ -26,6 +29,8 @@ import static com.kentaki.trainspotter.client.af.AfSetting.*;
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class FinderHandler {
 	public static FontRenderer font;
+	private static final Minecraft mc = Minecraft.getMinecraft();
+
 
 	private static final KeyBinding VIEW_KEY = new KeyBinding(
 		"view finder", Keyboard.KEY_C, Tags.MOD_NAME
@@ -148,7 +153,25 @@ public class FinderHandler {
 			} else if (GuiScreen.isCtrlKeyDown()) {
 				updateAperture(dir);
 				event.setCanceled(true);
+			}else{
+				updateFocalLength(dir);
+				event.setCanceled(true);
 			}
+		}
+	}
+
+	@SubscribeEvent
+	public static void onFovChanged(EntityViewRenderEvent.FOVModifier event) {
+		if(!isActive()) return;
+
+		float vertialFov = (float) getVerticalFovDegrees();
+		event.setFOV(vertialFov);
+	}
+
+	@SubscribeEvent
+	public static void onClientTick(ClientTickEvent event){
+		if (!(mc.mouseHelper instanceof ZoomMouseHelper)) {
+			mc.mouseHelper = new ZoomMouseHelper();
 		}
 	}
 }
