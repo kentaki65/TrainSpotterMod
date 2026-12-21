@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 import static com.kentaki.trainspotter.client.af.AfSelection.getAllAFPoints;
 import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
-import static com.kentaki.trainspotter.client.ViewfinderHandler.isHalfPressed;
+import static com.kentaki.trainspotter.client.FinderHandler.isHalfPressed;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
 
@@ -32,6 +32,7 @@ public class AutoFocus {
 	private static final double FOCUS_TOLERANCE = 0.02;
 
 	private static AfStatus afStatus = AfStatus.IDLE;
+	private static AfPoint nearestFocusedPoint = null;
 	private static Set<AfPoint> focusedPoints = Collections.emptySet();
 
 	private static double currentLensPos = 0.0;
@@ -143,8 +144,9 @@ public class AutoFocus {
 		if (!target.isPresent()) return false;
 
 		applyTargetLensPos(target.get());
-		focusedPoints = collectFocusedPoints(measurements, target.get());
 
+		nearestFocusedPoint = target.get().getPoint();
+		focusedPoints = collectFocusedPoints(measurements, target.get());
 		return true;
 	}
 
@@ -202,6 +204,7 @@ public class AutoFocus {
 
 		if (justReleased) {
 			focusedPoints = Collections.emptySet();
+			nearestFocusedPoint = null;
 			afStatus = AfStatus.IDLE;
 			return;
 		}
@@ -212,6 +215,7 @@ public class AutoFocus {
 				moveFocus(dt);
 			} else {
 				focusedPoints = Collections.emptySet();
+				nearestFocusedPoint = null;
 				afStatus = AfStatus.FAILED;
 			}
 		}
@@ -219,6 +223,10 @@ public class AutoFocus {
 
 	public static AfStatus getAfStatus() {
 		return afStatus;
+	}
+
+	public static double getCurrentLensPos(){
+		return currentLensPos;
 	}
 
 	public static double getFocusDistance() {
@@ -247,6 +255,10 @@ public class AutoFocus {
 		}
 
 		return false;
+	}
+
+	public static AfPoint getTargetPoint() {
+		return nearestFocusedPoint;
 	}
 
 	public static Set<AfPoint> getFocusedPoints() {
