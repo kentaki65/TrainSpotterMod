@@ -1,6 +1,7 @@
 
 package com.kentaki.trainspotter.client.af;
 
+import com.kentaki.trainspotter.client.LensSpec;
 import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
 import com.kentaki.trainspotter.client.af.afarea.AfMeasureMode;
 import com.trainspotter.trainspotter.Tags;
@@ -23,6 +24,7 @@ import static com.kentaki.trainspotter.client.af.AfSelection.getSelectedPoint;
 import static com.kentaki.trainspotter.client.FinderHandler.isHalfPressed;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
+import static com.kentaki.trainspotter.client.af.ShaderDepthProbe.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class AutoFocus {
@@ -41,9 +43,11 @@ public class AutoFocus {
 
 	private static final double LENS_SPEED = 2.0;
 	private static final double FOCUSED_THRESHOLD = 0.001;
-	private static final double MIN_FOCUS_DISTANCE = 0.5;
+	private static final double MIN_FOCUS_DISTANCE = LensSpec.MIN_FOCUS_DISTANCE;
 
 	private static boolean wasHalfPressed = false;
+
+	enum MeasureResult { SUCCESS, FAILED, PENDING }
 
 	@Nullable
 	public static RayTraceResult raycast(FocusRay ray) {
@@ -124,13 +128,22 @@ public class AutoFocus {
 		return allList.stream().min(Comparator.comparingDouble(AfMeasurement::getDepth));
 	}
 
-	private static boolean measure() {
+	private static MeasureResult measure() {
+		boolean useShader = isAvailable();
 		AfAreaMode areaMode = getAreaMode();
-
 		List<AfPoint> activePoints = areaMode.getActivePoints(getAllAFPoints(), getSelectedPoint());
-		List<AfMeasurement> measurements = measureAll(activePoints);
 
-		if (measurements.isEmpty()) return false;
+		if(useShader){
+			request(activePoints);
+		}
+
+		List<AfMeasurement> measurements = measureAll(activePoints);
+		if (measurements.isEmpty()) {
+			boolean allRead = activePoints.stream().allMatch(ShaderDepthProbe::hasResult);
+			if (useShader && !allRead) return MeasureResult.PENDING;
+
+			return MeasureResult.FAILED;
+		}
 
 		AfMeasureMode mode = areaMode.getMeasureMode();
 		Optional<AfMeasurement> target;
@@ -141,29 +154,40 @@ public class AutoFocus {
 			target = selectedFirst(measurements, activePoints.get(0));
 		}
 
-		if (!target.isPresent()) return false;
+		if (!target.isPresent()) return MeasureResult.FAILED;
 
 		applyTargetLensPos(target.get());
 
 		nearestFocusedPoint = target.get().getPoint();
 		focusedPoints = collectFocusedPoints(measurements, target.get());
-		return true;
+		return MeasureResult.SUCCESS;
+	}
+
+	private static Optional<AfMeasurement> measureDepth(AfPoint point) {
+		if (isAvailable()) return measureDepthByShader(point);
+		return measureDepthByRaycast(point);
 	}
 
 	private static List<AfMeasurement> measureAll(List<AfPoint> activePoints) {
 		List<AfMeasurement> measurements = new ArrayList<>();
-		for (AfPoint point : activePoints) measureDepth(point).ifPresent(measurements::add);
-
+		for (AfPoint point : activePoints) {
+			measureDepth(point).ifPresent(measurements::add);
+		}
 		return measurements;
 	}
 
-	private static Optional<AfMeasurement> measureDepth(AfPoint point) {
+	private static Optional<AfMeasurement> measureDepthByRaycast(AfPoint point) {
 		FocusRay ray = FocusRay.create(point);
 		RayTraceResult result = raycast(ray);
 
 		if (result == null) return Optional.empty();
 
 		return Optional.of(AfMeasurement.create(point, ray.depthOf(result.hitVec)));
+	}
+
+	private static Optional<AfMeasurement> measureDepthByShader(AfPoint point) {
+		if(!hasResult(point))	return Optional.empty();
+		return getDistance(point).map(v -> AfMeasurement.create(point, v));
 	}
 
 	private static Set<AfPoint> collectFocusedPoints(
@@ -203,6 +227,8 @@ public class AutoFocus {
 		lastFrame = now;
 
 		if (justReleased) {
+			if(isAvailable()) request(Collections.emptyList());
+
 			focusedPoints = Collections.emptySet();
 			nearestFocusedPoint = null;
 			afStatus = AfStatus.IDLE;
@@ -210,14 +236,22 @@ public class AutoFocus {
 		}
 
 		if (shouldMeasure()) {
-			boolean result = measure();
-			if (result) {
-				moveFocus(dt);
-			} else {
-				focusedPoints = Collections.emptySet();
-				nearestFocusedPoint = null;
-				afStatus = AfStatus.FAILED;
+			MeasureResult result = measure();
+
+			switch (result) {
+				case SUCCESS:
+					moveFocus(dt);
+					break;
+				case FAILED:
+					focusedPoints = Collections.emptySet();
+					nearestFocusedPoint = null;
+					afStatus = AfStatus.FAILED;
+					break;
+				case PENDING:
+					break;
 			}
+		}else{
+			request(Collections.emptyList());
 		}
 	}
 
