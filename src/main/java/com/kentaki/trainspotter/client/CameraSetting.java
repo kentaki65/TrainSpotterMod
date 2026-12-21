@@ -1,5 +1,7 @@
 package com.kentaki.trainspotter.client;
 
+import java.util.Arrays;
+
 import static net.minecraft.util.math.MathHelper.clamp;
 
 public class CameraSetting {
@@ -51,20 +53,20 @@ public class CameraSetting {
 	
 	private static int apertureIndex = 0;
 	private static final double[] APERTURE = {
-		2.8, 3.2, 3.5,
-		4.0, 4.5, 5.0,
-		5.6, 6.3, 7.1,
-		8.0, 9.0, 10.0,
-		11.0, 13.0, 14.0,
-		16.0, 18.0, 20.0,
-		22.0
+		1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.5, 2.8, 3.2, 3.5, 4.0, 4.5, 5.0, 5.6,
+		6.3, 7.1, 8.0, 9.0, 10.0, 11.0, 13.0, 14.0, 16.0, 18.0, 20.0, 22.0, 25.0, 29.0, 32.0
 	};
 
+	static double[] active = Arrays.stream(APERTURE)
+		.filter(f -> f >= LensSpec.MAX_APERTURE && f <= LensSpec.MIN_APERTURE)
+		.toArray();
+
 	static void updateAperture(int delta) {
-		apertureIndex = clamp(apertureIndex + delta, 0, APERTURE.length - 1);
+		apertureIndex = clamp(apertureIndex + delta, 0, active.length - 1);
 	}
+
 	static double getCurrentApertureValue() {
-		return APERTURE[apertureIndex];
+		return active[apertureIndex];
 	}
 
 	private static DriveMode driveMode = DriveMode.SINGLE;
@@ -76,5 +78,20 @@ public class CameraSetting {
 
 	static DriveMode getCurrentDriveMode() {
 		return driveMode;
+	}
+
+	private static double focalLength = 70.0;
+
+	public static double getCurrentFocalLength() {
+		return focalLength;
+	}
+
+	public static double getVerticalFovDegrees() {
+		return Math.toDegrees(2.0 * Math.atan(LensSpec.SENSOR_HEIGHT_MM / (2.0 * focalLength)));
+	}
+
+	public static void updateFocalLength(double delta) {
+		focalLength *= Math.pow(1.05, delta);
+		focalLength = clamp(focalLength, LensSpec.MIN_FOCAL, LensSpec.MAX_FOCAL);
 	}
 }
