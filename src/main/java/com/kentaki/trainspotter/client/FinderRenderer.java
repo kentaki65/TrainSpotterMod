@@ -28,7 +28,7 @@ import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.Shutter.getPendingCount;
 import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
 import static com.kentaki.trainspotter.client.af.AfSelection.*;
-import static com.kentaki.trainspotter.client.ViewfinderHandler.*;
+import static com.kentaki.trainspotter.client.FinderHandler.*;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
 import static com.kentaki.trainspotter.client.af.AutoFocus.*;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
@@ -38,7 +38,7 @@ import com.kentaki.trainspotter.client.gui.MeterCanvas.RENDER_ROW;
 import org.lwjgl.opengl.GL11;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
-public class ViewfinderRenderer {
+public class FinderRenderer {
 	private static final int LINE_WIDTH = 1;
 	private static final int BRACKET_WIDTH = 2;
 

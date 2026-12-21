@@ -1,6 +1,6 @@
 package com.kentaki.trainspotter;
 
-import com.kentaki.trainspotter.client.ViewfinderHandler;
+import com.kentaki.trainspotter.client.FinderHandler;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -22,9 +22,9 @@ public class TrainShotterMod {
 		@Mod.EventHandler
     public void init(FMLInitializationEvent event) {
 			if(event.getSide() == Side.CLIENT) {
-				ViewfinderHandler.keyRegister();
+				FinderHandler.keyRegister();
 				try{
-					ViewfinderHandler.fontInit();
+					FinderHandler.fontInit();
 				}catch (Exception e) {
 					e.printStackTrace();
 				}

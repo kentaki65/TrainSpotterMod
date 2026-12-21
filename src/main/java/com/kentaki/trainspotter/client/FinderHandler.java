@@ -24,7 +24,7 @@ import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.af.AfSetting.*;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
-public class ViewfinderHandler {
+public class FinderHandler {
 	public static FontRenderer font;
 
 	private static final KeyBinding VIEW_KEY = new KeyBinding(

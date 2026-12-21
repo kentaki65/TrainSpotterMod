@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentDriveMode;
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentSSSeconds;
-import static com.kentaki.trainspotter.client.ViewfinderHandler.isActive;
+import static com.kentaki.trainspotter.client.FinderHandler.isActive;
 import static com.kentaki.trainspotter.client.af.AutoFocus.canRelease;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)

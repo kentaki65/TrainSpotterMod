@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 
-import static com.kentaki.trainspotter.client.ViewfinderHandler.font;
+import static com.kentaki.trainspotter.client.FinderHandler.font;
 
 public class MeterCanvas {
 	public enum RENDER_ROW {
