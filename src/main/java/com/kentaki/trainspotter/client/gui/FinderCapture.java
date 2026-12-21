@@ -9,9 +9,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.shader.Framebuffer;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import org.lwjgl.opengl.GL11;
 
@@ -20,8 +18,6 @@ import java.nio.ByteBuffer;
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class FinderCapture {
 	private static final Minecraft mc = Minecraft.getMinecraft();
-	private static final int TOP_BAR_HEIGHT = 20;
-	private static final int BOTTOM_BAR_HEIGHT = 40;
 
 	public static int finderTextureId = -1;
 	public static int lastWidth = -1;
