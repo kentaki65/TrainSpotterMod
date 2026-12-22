@@ -1,7 +1,7 @@
 package com.kentaki.trainspotter.client;
 
 public class LensSpec {
-	public static final double MIN_FOCAL = 70.0;
+	public static final double MIN_FOCAL = 35.0;
 	public static final double MAX_FOCAL = 200.0;
 
 	public static final double MAX_APERTURE = 2.8;
