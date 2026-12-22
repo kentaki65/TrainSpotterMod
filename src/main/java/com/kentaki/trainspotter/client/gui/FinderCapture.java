@@ -19,11 +19,11 @@ import java.nio.ByteBuffer;
 public class FinderCapture {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 
-	public static int finderTextureId = -1;
-	public static int lastWidth = -1;
-	public static int lastHeight = -1;
+	private static int finderTextureId = -1;
+	private static int lastWidth = -1;
+	private static int lastHeight = -1;
 
-	private static void copyTexture() {
+	public static int copyTexture() {
 		Framebuffer framebuffer = mc.getFramebuffer();
 		int displayWidth = mc.displayWidth;
 		int displayHeight = mc.displayHeight;
@@ -59,11 +59,11 @@ public class FinderCapture {
 			0, 0, 0,
 			0, 0, displayWidth, displayHeight
 		);
+
+		return finderTextureId;
 	}
 
-	public static void pasteTexture(ViewRect rect) {
-		copyTexture();
-
+	public static void pasteTexture(int textureId, ViewRect rect) {
 		ScaledResolution scale = new ScaledResolution(mc);
 
 		int width = scale.getScaledWidth();
@@ -91,7 +91,7 @@ public class FinderCapture {
 		GlStateManager.disableBlend();
 		Gui.drawRect(mc.displayWidth, mc.displayHeight, 0, 0, 0xFF000000);
 		GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-		GlStateManager.bindTexture(finderTextureId);
+		GlStateManager.bindTexture(textureId);
 
 		Tessellator tessellator = Tessellator.getInstance();
 		BufferBuilder bufferbuilder = tessellator.getBuffer();

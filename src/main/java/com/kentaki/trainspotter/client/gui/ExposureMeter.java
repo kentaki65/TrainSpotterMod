@@ -8,7 +8,7 @@ public class ExposureMeter {
 	private final MeterCanvas canvas;
 	private final int centerX;
 
-	public ExposureMeter(int centerX,  MeterCanvas canvas) {
+	public ExposureMeter(int centerX, MeterCanvas canvas) {
 		this.centerX = centerX;
 		this.canvas = canvas;
 	}
@@ -18,7 +18,8 @@ public class ExposureMeter {
 		int METER_WIDTH = 2;
 
 		double clamped = clamp(ev, -3, 3);
-		int xEv = centerX + (int) Math.round(clamped * 3 * spacing);
+		double snapped = Math.round(clamped * 3.0) / 3.0;
+		int xEv = centerX + (int) Math.round(snapped * 3 * spacing);
 
 		canvas.fillRect(xEv, METER_WIDTH, RENDER_ROW.BOTTOM_QUARTER, 1);
 

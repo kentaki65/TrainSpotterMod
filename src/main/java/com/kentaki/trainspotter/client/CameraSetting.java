@@ -1,5 +1,7 @@
 package com.kentaki.trainspotter.client;
 
+import com.kentaki.trainspotter.client.metering.MeteringMode;
+
 import java.util.Arrays;
 
 import static net.minecraft.util.math.MathHelper.clamp;
@@ -15,7 +17,7 @@ public class CameraSetting {
 	static void updateISO(int delta) {
 		isoIndex = clamp(isoIndex + delta, 0, ISO.length - 1);
 	}
-	static int getCurrentIsoValue() {
+	public static int getCurrentIsoValue() {
 		return ISO[isoIndex];
 	}
 
@@ -47,7 +49,7 @@ public class CameraSetting {
 	static String getCurrentSSValue() {
 		return SS[ssIndex];
 	}
-	static double getCurrentSSSeconds() {
+	public static double getCurrentSSSeconds() {
 		return SSSecond[ssIndex];
 	}
 	
@@ -65,7 +67,7 @@ public class CameraSetting {
 		apertureIndex = clamp(apertureIndex + delta, 0, active.length - 1);
 	}
 
-	static double getCurrentApertureValue() {
+	public static double getCurrentApertureValue() {
 		return active[apertureIndex];
 	}
 
@@ -93,5 +95,16 @@ public class CameraSetting {
 	public static void updateFocalLength(double delta) {
 		focalLength *= Math.pow(1.05, delta);
 		focalLength = clamp(focalLength, LensSpec.MIN_FOCAL, LensSpec.MAX_FOCAL);
+	}
+
+	static MeteringMode meteringMode = MeteringMode.EVALUATIVE;
+
+	public static MeteringMode getCurrentMeteringMode() {
+		return meteringMode;
+	}
+
+	static void updateMeteringMode() {
+		MeteringMode[] all = MeteringMode.values();
+		meteringMode = all[(meteringMode.ordinal() + 1) % all.length];
 	}
 }
