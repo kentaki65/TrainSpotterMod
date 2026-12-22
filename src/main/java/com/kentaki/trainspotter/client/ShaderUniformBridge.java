@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GL20;
 
 import java.lang.reflect.Field;
 
-import static com.kentaki.trainspotter.client.CalcUtils.calcExposureMultiplier;
+import static com.kentaki.trainspotter.client.metering.CalcExposure.calcExposureMultiplier;
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentApertureValue;
 import static com.kentaki.trainspotter.client.CameraSetting.getCurrentFocalLength;
 import static com.kentaki.trainspotter.client.FinderHandler.isActive;
