@@ -8,6 +8,7 @@ import com.kentaki.trainspotter.client.af.afarea.AllZoneArea;
 import com.kentaki.trainspotter.client.gui.ExposureMeter;
 import com.kentaki.trainspotter.client.gui.MeterCanvas;
 import com.kentaki.trainspotter.client.gui.ViewRect;
+import com.kentaki.trainspotter.client.metering.CalcExposure;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -24,6 +25,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.kentaki.trainspotter.client.af.AfSetting.getAfOperation;
+import static com.kentaki.trainspotter.client.metering.CalcExposure.getCurrentEv;
 import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.Shutter.getPendingCount;
 import static com.kentaki.trainspotter.client.Shutter.isBufferFull;
@@ -31,6 +34,7 @@ import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.FinderHandler.*;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
 import static com.kentaki.trainspotter.client.af.AutoFocus.*;
+import static com.kentaki.trainspotter.client.gui.FinderCapture.copyTexture;
 import static com.kentaki.trainspotter.client.gui.FinderCapture.pasteTexture;
 import static org.lwjgl.opengl.GL11.GL_LINE_SMOOTH;
 
@@ -39,6 +43,8 @@ import org.lwjgl.opengl.GL11;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class FinderRenderer {
+	private static final Minecraft mc = Minecraft.getMinecraft();
+
 	private static final int LINE_WIDTH = 1;
 	private static final int BRACKET_WIDTH = 2;
 
@@ -52,52 +58,23 @@ public class FinderRenderer {
 		int color = 0xFF000000;
 
 		//上辺
-		Gui.drawRect(
-			centerWidth - radius,
-			centerHeight - radius,
-			centerWidth + radius,
-			centerHeight - radius + LINE_WIDTH,
-			color
-		);
+		Gui.drawRect(centerWidth - radius, centerHeight - radius, centerWidth + radius, centerHeight - radius + LINE_WIDTH, color);
 
 		//底辺
-		Gui.drawRect(
-			centerWidth - radius,
-			centerHeight + radius,
-			centerWidth + radius,
-			centerHeight + radius - LINE_WIDTH,
-			color
-		);
+		Gui.drawRect(centerWidth - radius, centerHeight + radius, centerWidth + radius, centerHeight + radius - LINE_WIDTH, color);
 
 		//左
-		Gui.drawRect(
-			centerWidth - radius,
-			centerHeight - radius,
-			centerWidth - radius + LINE_WIDTH,
-			centerHeight + radius,
-			color
-		);
+		Gui.drawRect(centerWidth - radius, centerHeight - radius, centerWidth - radius + LINE_WIDTH, centerHeight + radius, color);
 
 		//右
-		Gui.drawRect(
-			centerWidth + radius - LINE_WIDTH,
-			centerHeight - radius,
-			centerWidth + radius,
-			centerHeight + radius,
-			color
-		);
+		Gui.drawRect(centerWidth + radius - LINE_WIDTH, centerHeight - radius, centerWidth + radius, centerHeight + radius, color);
 	}
 
 	public enum Direction {
 		UP, DOWN, LEFT, RIGHT
 	}
 
-	private static void drawBracket(
-		int x,
-		int top,
-		int height,
-		Direction direction
-	) {
+	private static void drawBracket(int x, int top, int height, Direction direction) {
 		int width = 5;
 		int angle = 3;
 
@@ -150,9 +127,7 @@ public class FinderRenderer {
 		Set<AfPoint> focused = getFocusedPoints();
 		AfMeasureMode measureMode = getAreaMode().getMeasureMode();
 
-		return (focused.contains(point) && afStatus == AfStatus.FOCUSED) || (getSelectedPoint() == point && measureMode == AfMeasureMode.SELECTED_FIRST)
-			? INNER_RADIUS_FOCUSED
-			: INNER_RADIUS_UNFOCUSED;
+		return (focused.contains(point) && afStatus == AfStatus.FOCUSED) || (getSelectedPoint() == point && measureMode == AfMeasureMode.SELECTED_FIRST) ? INNER_RADIUS_FOCUSED : INNER_RADIUS_UNFOCUSED;
 	}
 
 	private static int screenX(ViewRect rect, AfPoint point) {
@@ -171,17 +146,11 @@ public class FinderRenderer {
 		AfPoint selectedPoint = getSelectedPoint();
 		List<AfPoint> activePoints = areaMode.getActivePoints(getAllAFPoints(), selectedPoint);
 
-		List<AfPoint> selectedZonePoints = activePoints.stream()
-			.filter(m -> isAllZone || m.getGroup() == selectedPoint.getGroup())
-			.collect(Collectors.toList());
+		List<AfPoint> selectedZonePoints = activePoints.stream().filter(m -> isAllZone || m.getGroup() == selectedPoint.getGroup()).collect(Collectors.toList());
 
-		IntSummaryStatistics statsX = selectedZonePoints.stream()
-			.mapToInt(v -> screenX(rect, v))
-			.summaryStatistics();
+		IntSummaryStatistics statsX = selectedZonePoints.stream().mapToInt(v -> screenX(rect, v)).summaryStatistics();
 
-		IntSummaryStatistics statsY = selectedZonePoints.stream()
-			.mapToInt(v -> screenY(rect, v))
-			.summaryStatistics();
+		IntSummaryStatistics statsY = selectedZonePoints.stream().mapToInt(v -> screenY(rect, v)).summaryStatistics();
 
 		int left = statsX.getMin() - INNER_RADIUS_FOCUSED;
 		int right = statsX.getMax() + INNER_RADIUS_FOCUSED;
@@ -189,19 +158,9 @@ public class FinderRenderer {
 		int bottom = statsY.getMax() + INNER_RADIUS_FOCUSED;
 		int margin = 3;
 
-		drawBracket(
-			left - margin - 5,
-			top - margin,
-			bottom - top + margin * 2,
-			Direction.LEFT
-		);
+		drawBracket(left - margin - 5, top - margin, bottom - top + margin * 2, Direction.LEFT);
 
-		drawBracket(
-			right + margin,
-			top - margin,
-			bottom - top + margin * 2,
-			Direction.RIGHT
-		);
+		drawBracket(right + margin, top - margin, bottom - top + margin * 2, Direction.RIGHT);
 	}
 
 	private static void drawAfPoints(ViewRect rect) {
@@ -219,61 +178,45 @@ public class FinderRenderer {
 		int baseY = (int) ((rect.getTopLeftY() + rect.getHeight() + (40 - fontHeight) / 2.0));
 		int x = (int) (rect.getTopLeftX() + rect.getWidth());
 
-		MeterCanvas canvas = new MeterCanvas(baseY, fontHeight);
+		MeterCanvas meterCanvas = new MeterCanvas(baseY, fontHeight);
 
 		AfStatus afstate = getAfStatus();
 		String afstr = (afstate == AfStatus.FAILED || afstate == AfStatus.IDLE) ? "" : afstate == AfStatus.FOCUSING ? "◯" : afstate == AfStatus.FOCUSED ? "●" : "";
 
-		canvas.drawText(
-			(int) Math.round(x * 0.30),
-			isBufferFull() ? "buSY" : getCurrentSSValue(),
-			RENDER_ROW.TOP_QUARTER, 4
-		);
+		meterCanvas.drawText((int) Math.round(x * 0.30), isBufferFull() ? "buSY" : getCurrentSSValue(), RENDER_ROW.TOP_QUARTER, 4);
+		meterCanvas.drawText((int) Math.round(x * 0.45), String.valueOf(getCurrentApertureValue()), RENDER_ROW.TOP_QUARTER, 4);
+		meterCanvas.drawText((int) Math.round(x * 0.78), "ISO", RENDER_ROW.TOP_QUARTER, 2, false);
+		meterCanvas.drawText((int) Math.round(x * 0.85), String.valueOf(getCurrentIsoValue()), RENDER_ROW.TOP_QUARTER, 4);
+		meterCanvas.drawText((int) Math.round(x * 0.95), "[" + getPendingCount() + "]", RENDER_ROW.TOP_QUARTER, 4);
+		meterCanvas.drawText(x, afstr, RENDER_ROW.TOP_QUARTER, 4, false);
 
-		canvas.drawText(
-			(int) Math.round(x * 0.45),
-			String.valueOf(getCurrentApertureValue()),
-			RENDER_ROW.TOP_QUARTER, 4
-		);
 
-		canvas.drawText(
-			(int) Math.round(x * 0.78),
-			"ISO",
-			RENDER_ROW.TOP_QUARTER, 2, false
-		);
+		double ev = getCurrentEv();
+		new ExposureMeter((int) Math.round(x * 0.62), meterCanvas).render(ev);
+	}
 
-		canvas.drawText(
-			(int) Math.round(x * 0.85),
-			String.valueOf(getCurrentIsoValue()),
-			RENDER_ROW.TOP_QUARTER, 4
-		);
+	private static void drawModeLine(ViewRect rect) {
+		String[] modeStrings = {
+			"METER: " + getCurrentMeteringMode().getLabel(),
+			"AF AREA: " + getAreaMode().getLabel(),
+			"DRIVE: " + getCurrentDriveMode().getLabel(),
+			"AF MODE: " + getAfOperation().getLabel(),
+		};
+		int totalWidth = 0;
+		int spacing = 12;
 
-		canvas.drawText(
-			(int) Math.round(x * 0.95),
-			"[" + getPendingCount() + "]",
-			RENDER_ROW.TOP_QUARTER, 4
-		);
+		for (String s : modeStrings) {
+			totalWidth += mc.fontRenderer.getStringWidth(s);
+		}
+		totalWidth += spacing * (modeStrings.length - 1);
 
-		canvas.drawText(
-			x, afstr, RENDER_ROW.TOP_QUARTER,
-			4, false
-		);
+		int x = (int) ((rect.getTopLeftX() + rect.getRight() - totalWidth) / 2);
+		int y = (int) Math.round(rect.getBottom() - 20);
 
-		new ExposureMeter((int) Math.round(x * 0.62), canvas).render(0);
-
-		double dist = getFocusDistance();
-
-		String diststr = Double.isInfinite(dist)
-			? "inf"
-			: String.valueOf(dist);
-
-		Minecraft.getMinecraft().fontRenderer
-			.drawStringWithShadow(
-				diststr,
-				(float) rect.getCenterY(),
-				(float) (rect.getHeight() - 90),
-				0xFFFFFF
-			);
+		for (String s : modeStrings) {
+			mc.fontRenderer.drawStringWithShadow(s, x, y, 0xFFFFFF);
+			x += mc.fontRenderer.getStringWidth(s) + spacing;
+		}
 	}
 
 	@SubscribeEvent
@@ -315,7 +258,10 @@ public class FinderRenderer {
 		if (rect == null) return;
 
 		//ファインダーを貼る
-		pasteTexture(rect);
+		int textureId = copyTexture();
+		CalcExposure.update(textureId);
+
+		pasteTexture(textureId, rect);
 
 		//col = 横(x) row = 縦(y)
 		drawAfPoints(rect);
@@ -325,5 +271,7 @@ public class FinderRenderer {
 
 		//下のバーを書く
 		drawInfoBar(rect);
+
+		drawModeLine(rect);
 	}
 }
