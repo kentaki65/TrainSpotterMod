@@ -1,0 +1,8 @@
+{
+  "camera.shutter": {
+    "category": "player",
+    "sounds": [
+      "trainspotter:camera/shutter"
+    ]
+  }
+}

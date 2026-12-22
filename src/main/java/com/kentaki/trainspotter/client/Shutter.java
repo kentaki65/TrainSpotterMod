@@ -22,8 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static com.kentaki.trainspotter.client.CameraSetting.getCurrentDriveMode;
-import static com.kentaki.trainspotter.client.CameraSetting.getCurrentSSSeconds;
+import static com.kentaki.trainspotter.client.CameraSetting.*;
 import static com.kentaki.trainspotter.client.FinderHandler.isActive;
 import static com.kentaki.trainspotter.client.af.AutoFocus.canRelease;
 
@@ -41,7 +40,6 @@ public class Shutter {
 	private static boolean capturePending = false;
 
 	private static long lastShotTime = 0;
-	private static int shotCount = 0;
 
 	//上限30秒 下限1フレーム
 	private static long blackoutUntil = 0;
@@ -51,8 +49,10 @@ public class Shutter {
 		capturePending = true;
 		mc.gameSettings.hideGUI = true;
 
-		shotCount++;
-		System.out.println("clicked! shotCount: " + shotCount);
+		mc.player.playSound(
+			FinderHandler.SHUTTER_SOUND,
+			1.0F, 1.0F
+		);
 	}
 
 	public static boolean isBufferFull(){
@@ -89,6 +89,7 @@ public class Shutter {
 		int displayWidth, int displayHeight, int size,
 		String fileName, IntBuffer pixels
 	) {
+		int iso = getCurrentIsoValue();
 		EXECUTOR.execute(() -> {
 			try {
 				int[] raw = new int[size];
@@ -108,6 +109,7 @@ public class Shutter {
 
 				BufferedImage image = new BufferedImage(displayWidth, displayHeight, BufferedImage.TYPE_INT_RGB);
 				image.setRGB(0, 0, displayWidth, displayHeight, flippedRaw, 0, displayWidth);
+				PhotoNoise.apply(image, iso);
 
 				File dir = new File(mc.gameDir, "camera");
 				if (!dir.exists()) {
