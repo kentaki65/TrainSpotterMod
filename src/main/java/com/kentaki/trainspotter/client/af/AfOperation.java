@@ -2,8 +2,7 @@ package com.kentaki.trainspotter.client.af;
 
 public enum AfOperation {
 	ONE_SHOT("ONE SHOT"),
-	AI_SERVO("AI SERVO"),
-	AI_FOCUS("AI FOCUS");
+	AI_SERVO("AI SERVO");
 
 	private final String label;
 
