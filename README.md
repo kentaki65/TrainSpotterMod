@@ -6,12 +6,15 @@
 
 - Minecraft 1.12.2 / Forge用のカメラMODです。
 - EOS 7D Mark IIを参考にしたファインダー画面を再現し、絞り・シャッタースピード・ISO感度などを設定して撮影できます。
+- もともとRTMで撮り鉄するために作ったMODですが他の用途でももちろん使えます
+  ![ファインダー画面](image/example_finder.png)
 
 ## 【動作環境】
 
 - Minecraft 1.12.2
 - Minecraft Forge 14.23.5.2859 [(ダウンロード)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
 - OptiFine_1.12.2_HD_U_G5 [(ダウンロード)](https://optifine.net/adloadx?f=OptiFine_1.12.2_HD_U_G5.jar&x=b679)
+
 
 ## 【機能】
 
