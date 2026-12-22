@@ -1,21 +1,54 @@
-## TemplateDevEnv
-_For Kotlin see [TemplateDevEnvKt](https://github.com/CleanroomMC/TemplateDevEnvKt)_
+# *TrackDSLR MOD*
 
-Template workspace for modding Minecraft 1.12.2. Licensed under MIT, it is made for public use.
+----
 
-This template runs on **Java 25**, **Gradle 9.7.0** + **[RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.3** + **Forge 14.23.5.2847**.
+## 【このMODについて】
 
-With **coremod and mixin support** that is easy to configure.
+- Minecraft 1.12.2 / Forge用のカメラMODです。
+- EOS 7D Mark IIを参考にしたファインダー画面を再現し、絞り・シャッタースピード・ISO感度などを設定して撮影できます。
 
-### Instructions:
+## 【動作環境】
 
-1. Click `use this template` at the top.
-2. Clone the repository that you have created with this template to your local machine.
-3. Make sure IDEA is using Java 25 for Gradle before you sync the project. Verify this by going to IDEA's `Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JVM`.
-4. Open the project folder in IDEA. When prompted, click "Load Gradle Project" as it detects the `build.gradle`, if you weren't prompted, right-click the project's `build.gradle` in IDEA, select `Link Gradle Project`, after completion, hit `Refresh All` in the gradle tab on the right.
-5. Run gradle tasks such as `runClient` and `runServer` in the IDEA gradle tab, or use the auto-imported run configurations like `1. Run Client`.
+- Minecraft 1.12.2
+- Minecraft Forge 14.23.5.2859 [(ダウンロード)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
+- OptiFine_1.12.2_HD_U_G5 [(ダウンロード)](https://optifine.net/adloadx?f=OptiFine_1.12.2_HD_U_G5.jar&x=b679)
 
-### Notes:
-- Dependencies script in [gradle/scripts/dependencies.gradle](gradle/scripts/dependencies.gradle), explanations are commented in the file.
-- Publishing script in [gradle/scripts/publishing.gradle](gradle/scripts/publishing.gradle).
-- When writing Mixins on IntelliJ, it is advisable to use latest [MinecraftDev Fork for RetroFuturaGradle](https://github.com/eigenraven/MinecraftDev/releases).
+## 【機能】
+
+- 絞り/シャッタースピード/ISO
+- オートフォーカス
+- 露出計
+- 連射モード(通常/低速/高速)
+- 測光モード(評価測光/中央重点測光/スポット測光/部分測光)
+- 測距エリア(スポット1点/1点AF/領域拡大/ゾーン/ラージゾーン/65点自動選択)
+- AF動作(ONE SHOT/AF SERVO)
+- シェーダー連携
+
+## 【操作方法】
+
+| 操作        | キー             |
+|-----------|----------------|
+| ファインダーを覗く | Cキー            |
+| 半押し(AF駆動) | 右クリック          |
+| 撮影        | 左クリック          |
+| ズーム       | ホイールを回す        |
+| シャッタースピード | Shiftキー + ホイール |
+| 絞り        | Ctrlキー + ホイール  |
+| ISO       | Altキー + ホイール   |
+| 測光モード変更   | Pキー            |
+| 連写モード変更   | Rキー            |
+| 測距モード変更   | Gキー            |
+| AFモード変更   | Hキー            |
+| AFフレーム移動  | 矢印キー           |
+
+- 他のMODなどとキーの割り当てが被る場合は、設定 → 操作設定から変えれます
+
+## 【保存先】
+
+- modsフォルダと同じ階層にcameraフォルダを作成され、そこに保存されます
+- ファイル名は`yyyy-MM-dd_HH.mm.ss.SSS.png`です
+
+## 【素材】
+
+- [シャッター音](https://commons.nicovideo.jp/works/agreement/nc469108) (ニコニ・コモンズ)
+- [7セグフォント](https://www.keshikan.net/fonts.html)「Font "DSEG" by けしかん」
