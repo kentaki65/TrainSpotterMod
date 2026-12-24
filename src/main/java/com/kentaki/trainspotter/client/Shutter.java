@@ -12,8 +12,14 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageOutputStream;
+import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.File;
 import java.nio.IntBuffer;
 import java.text.SimpleDateFormat;
@@ -58,9 +64,11 @@ public class Shutter {
 	public static boolean isBufferFull(){
 		return PENDING_COUNTER.get() >= MAX_PENDING_COUNT;
 	}
-
 	public static int getPendingCount() {
 		return MAX_PENDING_COUNT - PENDING_COUNTER.get();
+	}
+	public static boolean isCapturePending(){
+		return capturePending;
 	}
 
 	private static void capture() {
@@ -79,7 +87,7 @@ public class Shutter {
 			pixels
 		);
 
-		String fileName = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss.SSS").format(new Date()) + ".png";
+		String fileName = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss.SSS").format(new Date()) + ".jpg";
 
 		PENDING_COUNTER.incrementAndGet();
 		saveImage(displayWidth, displayHeight, size, fileName, pixels);
@@ -92,24 +100,21 @@ public class Shutter {
 		int iso = getCurrentIsoValue();
 		EXECUTOR.execute(() -> {
 			try {
-				int[] raw = new int[size];
-				pixels.get(raw);
+				BufferedImage image = new BufferedImage(
+					displayWidth,
+					displayHeight,
+					BufferedImage.TYPE_INT_RGB
+				);
 
-				//反転させる
-				int[] flippedRaw = new int[size];
-				for (int i = 0; i < displayHeight; i++) {
-					System.arraycopy(
-						raw,
-						i * displayWidth,
-						flippedRaw,
-						(displayHeight - i - 1) * displayWidth,
-						displayWidth
-					);
+				int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+
+				for(int i = 0; i < displayHeight; i++){
+					pixels.position(i * displayWidth);
+					pixels.get(data, (displayHeight - 1 - i) * displayWidth, displayWidth);
 				}
 
-				BufferedImage image = new BufferedImage(displayWidth, displayHeight, BufferedImage.TYPE_INT_RGB);
-				image.setRGB(0, 0, displayWidth, displayHeight, flippedRaw, 0, displayWidth);
-				PhotoNoise.apply(image, iso);
+				//破壊的
+				PhotoNoise.apply(data, iso);
 
 				File dir = new File(mc.gameDir, "camera");
 				if (!dir.exists()) {
@@ -118,7 +123,18 @@ public class Shutter {
 
 				File out = new File(dir, fileName);
 
-				ImageIO.write(image, "png", out);
+				ImageWriter writer = ImageIO.getImageWritersByFormatName("jpg").next();
+				ImageWriteParam param = writer.getDefaultWriteParam();
+
+				param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+				param.setCompressionQuality(0.92F);
+
+				try(ImageOutputStream stream = ImageIO.createImageOutputStream(out)){
+					writer.setOutput(stream);
+					writer.write(null, new IIOImage(image, null, null), param);
+				}finally {
+					writer.dispose();
+				}
 				System.out.println("Saved: " + out.getAbsolutePath());
 			} catch (Exception e) {
 				e.printStackTrace();
