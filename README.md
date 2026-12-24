@@ -1,7 +1,5 @@
 # *TrackDSLR MOD*
 
-----
-
 ## 【このMODについて】
 
 - Minecraft 1.12.2 / Forge用のカメラMODです。
@@ -50,6 +48,11 @@
 
 - modsフォルダと同じ階層にcameraフォルダを作成され、そこに保存されます
 - ファイル名は`yyyy-MM-dd_HH.mm.ss.SSS.png`です
+
+## 【既知の不具合】
+
+- 気まぐれクラッシュ
+
 
 ## 【素材】
 
