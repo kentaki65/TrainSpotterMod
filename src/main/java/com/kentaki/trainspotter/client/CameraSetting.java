@@ -46,7 +46,7 @@ public class CameraSetting {
 	static void updateSS(int delta) {
 		ssIndex = clamp(ssIndex + delta, 0, SS.length - 1);
 	}
-	static String getCurrentSSValue() {
+	public static String getCurrentSSValue() {
 		return SS[ssIndex];
 	}
 	public static double getCurrentSSSeconds() {
@@ -78,7 +78,7 @@ public class CameraSetting {
 		driveMode = all[(driveMode.ordinal() + 1) % all.length];
 	}
 
-	static DriveMode getCurrentDriveMode() {
+	public static DriveMode getCurrentDriveMode() {
 		return driveMode;
 	}
 
