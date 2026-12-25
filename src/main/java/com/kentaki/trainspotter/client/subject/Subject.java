@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.subject;
 
 import net.minecraft.util.math.Vec3d;
 

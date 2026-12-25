@@ -34,12 +34,12 @@ public class RtmAccessor {
 		}
 	}
 
-	static boolean isTrain(Entity entity){
+	public static boolean isTrain(Entity entity){
 		if(status == Status.UNTRIED) init();
 		return status == Status.READY && trainClass.isInstance(entity);
 	}
 
-	static float getTrainDistance(Entity entity){
+	public static float getTrainDistance(Entity entity){
 		try {
 			Object state = getResourceStateMethod.invoke(entity);
 			Object set =  getResourceSetMethod.invoke(state);
