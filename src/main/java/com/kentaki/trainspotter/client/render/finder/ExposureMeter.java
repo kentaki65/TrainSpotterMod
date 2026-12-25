@@ -1,6 +1,6 @@
-package com.kentaki.trainspotter.client.render;
+package com.kentaki.trainspotter.client.render.finder;
 
-import com.kentaki.trainspotter.client.render.MeterCanvas.RENDER_ROW;
+import com.kentaki.trainspotter.client.render.finder.MeterCanvas.RENDER_ROW;
 
 import static net.minecraft.util.math.MathHelper.clamp;
 

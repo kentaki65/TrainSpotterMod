@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client.render;
+package com.kentaki.trainspotter.client.render.finder;
 
 import javax.annotation.Nullable;
 

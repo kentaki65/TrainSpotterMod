@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client.render;
+package com.kentaki.trainspotter.client.render.finder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;

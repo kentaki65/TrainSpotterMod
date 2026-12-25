@@ -1,13 +1,10 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.render.finder;
 
 import com.kentaki.trainspotter.client.af.AfPoint;
 import com.kentaki.trainspotter.client.af.AfStatus;
 import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
 import com.kentaki.trainspotter.client.af.afarea.AfMeasureMode;
 import com.kentaki.trainspotter.client.af.afarea.AllZoneArea;
-import com.kentaki.trainspotter.client.render.ExposureMeter;
-import com.kentaki.trainspotter.client.render.MeterCanvas;
-import com.kentaki.trainspotter.client.render.ViewRect;
 import com.kentaki.trainspotter.client.metering.CalcExposure;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
@@ -34,11 +31,11 @@ import static com.kentaki.trainspotter.client.af.AfSelection.*;
 import static com.kentaki.trainspotter.client.FinderHandler.*;
 import static com.kentaki.trainspotter.client.af.AfSetting.getAreaMode;
 import static com.kentaki.trainspotter.client.af.AutoFocus.*;
-import static com.kentaki.trainspotter.client.render.FinderCapture.copyTexture;
-import static com.kentaki.trainspotter.client.render.FinderCapture.pasteTexture;
+import static com.kentaki.trainspotter.client.render.finder.FinderCapture.copyTexture;
+import static com.kentaki.trainspotter.client.render.finder.FinderCapture.pasteTexture;
 import static org.lwjgl.opengl.GL11.GL_LINE_SMOOTH;
 
-import com.kentaki.trainspotter.client.render.MeterCanvas.RENDER_ROW;
+import com.kentaki.trainspotter.client.render.finder.MeterCanvas.RENDER_ROW;
 import org.lwjgl.opengl.GL11;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
