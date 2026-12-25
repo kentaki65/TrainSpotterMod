@@ -12,7 +12,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.*;
 
-import static com.kentaki.trainspotter.client.ShaderUniformBridge.isShaderActive;
+import static com.kentaki.trainspotter.client.shaders.OptiFinePrograms.isShaderActive;
 import static net.minecraft.util.math.MathHelper.clamp;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)

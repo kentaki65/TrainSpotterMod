@@ -1,4 +1,4 @@
-package com.kentaki.trainspotter.client;
+package com.kentaki.trainspotter.client.shaders;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -34,7 +34,7 @@ public class CameraMotion {
 		prevPitch = pitch;
 	}
 
-	static void update() {
+	public static void update() {
 		Minecraft mc = Minecraft.getMinecraft();
 		EntityPlayer player = mc.player;
 
@@ -74,7 +74,7 @@ public class CameraMotion {
 		}
 	}
 
-	static double getYawSpeed(){
+	public static double getYawSpeed(){
 		double totalYaw = 0;
 		double totalTime = 0;
 
@@ -90,7 +90,7 @@ public class CameraMotion {
 		return totalYaw / totalTime;
 	}
 
-	static double getPitchSpeed(){
+	public static double getPitchSpeed(){
 		double totalPitch = 0;
 		double totalTime = 0;
 
