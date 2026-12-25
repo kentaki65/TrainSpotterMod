@@ -1,0 +1,138 @@
+package com.kentaki.trainspotter.client.render.gui;
+
+import com.trainspotter.trainspotter.Tags;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import org.lwjgl.input.Keyboard;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
+public class PhotoViewer extends GuiScreen {
+	//finderHandlerのほうで初期化
+	private static final Minecraft mc = Minecraft.getMinecraft();
+	public static final KeyBinding OPEN_VIEWER = new KeyBinding("open photo viewer", Keyboard.KEY_M, Tags.MOD_NAME);
+
+	private List<File> files = new ArrayList<>();
+	private boolean loaded = false;
+
+	private int index = -1;
+	private int imageWidth;
+	private int imageHeight;
+
+	private static final ResourceLocation location = new ResourceLocation(Tags.MOD_ID, "photo_viewer");
+
+	private void release() {
+		if (loaded) {
+			mc.getTextureManager().deleteTexture(location);
+			loaded = false;
+		}
+	}
+
+	private void loadPhoto() {
+		release();
+		File photo = files.get(index);
+
+		try {
+			BufferedImage image = ImageIO.read(photo);
+			if(image == null) return;
+			
+			imageWidth = image.getWidth();
+			imageHeight = image.getHeight();
+
+			loaded = mc.getTextureManager().loadTexture(location, new DynamicTexture(image));
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+
+	@SubscribeEvent
+	public static void onKeyTyped(InputEvent.KeyInputEvent event) {
+		if (OPEN_VIEWER.isPressed()) {
+			mc.displayGuiScreen(new PhotoViewer());
+		}
+	}
+
+	@Override
+	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (keyCode == Keyboard.KEY_LEFT && index > 0) {
+			index--;
+			loadPhoto();
+		} else if (keyCode == Keyboard.KEY_RIGHT && index < files.size() - 1) {
+			index++;
+			loadPhoto();
+		} else {
+			super.keyTyped(typedChar, keyCode);
+		}
+	}
+
+	@Override
+	public void initGui() {
+		File dir = new File(mc.gameDir, "camera");
+		if (!dir.exists()) return;
+
+		if (loaded) {
+			mc.getTextureManager().deleteTexture(location);
+			loaded = false;
+		}
+
+		List<File> photos = Arrays.stream(dir.listFiles())
+			.filter(v -> v.getName().endsWith(".png") || v.getName().endsWith(".jpg"))
+			.sorted(Comparator.comparing(File::getName))
+			.collect(Collectors.toList());
+
+		if (photos.isEmpty()) return;
+
+		if (index == -1 || index >= photos.size()) {
+			index = photos.size() - 1;
+		}
+
+		files = photos;
+		loadPhoto();
+	}
+
+	@Override
+	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		drawDefaultBackground();
+
+		if (location == null) {
+			drawCenteredString(fontRenderer, "画像がありません", this.width / 2, this.height / 2, 0xFFFFFF);
+			return;
+		}
+
+		float scale = Math.min((float) this.width / imageWidth, (float) this.height / imageHeight) * 0.9F;
+
+		int w = (int) (imageWidth * scale);
+		int h = (int) (imageHeight * scale);
+
+		int x = (int) ((this.width - w) / 2.0);
+		int y = (int) ((this.height - h) / 2.0);
+
+		GlStateManager.color(1, 1, 1, 1);
+		mc.getTextureManager().bindTexture(location);
+		drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, h, w, h);
+	}
+
+	@Override
+	public void onGuiClosed() {
+		if (location != null) {
+			mc.getTextureManager().deleteTexture(location);
+		}
+	}
+}
