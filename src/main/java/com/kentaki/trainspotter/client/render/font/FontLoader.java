@@ -1,5 +1,5 @@
 
-package com.kentaki.trainspotter.client.gui.font;
+package com.kentaki.trainspotter.client.render.font;
 
 import java.awt.Font;
 import java.awt.Graphics2D;

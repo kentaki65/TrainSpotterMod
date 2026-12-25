@@ -1,5 +1,5 @@
 
-package com.kentaki.trainspotter.client.gui.font;
+package com.kentaki.trainspotter.client.render.font;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;

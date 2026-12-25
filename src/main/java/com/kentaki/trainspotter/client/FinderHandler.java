@@ -2,9 +2,9 @@ package com.kentaki.trainspotter.client;
 
 import com.kentaki.trainspotter.client.af.AfPoint;
 import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
-import com.kentaki.trainspotter.client.gui.font.FontLoader;
-import com.kentaki.trainspotter.client.gui.font.FontRenderer;
-import com.kentaki.trainspotter.client.gui.font.FontTexture;
+import com.kentaki.trainspotter.client.render.font.FontLoader;
+import com.kentaki.trainspotter.client.render.font.FontRenderer;
+import com.kentaki.trainspotter.client.render.font.FontTexture;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;

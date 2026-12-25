@@ -1,7 +1,5 @@
 package com.kentaki.trainspotter.client.shaders;
 
-import net.minecraft.client.Minecraft;
-
 import java.lang.reflect.Field;
 
 public class OptiFinePrograms {
