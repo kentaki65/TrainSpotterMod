@@ -5,6 +5,7 @@ import com.kentaki.trainspotter.client.af.afarea.AfAreaMode;
 import com.kentaki.trainspotter.client.render.font.FontLoader;
 import com.kentaki.trainspotter.client.render.font.FontRenderer;
 import com.kentaki.trainspotter.client.render.font.FontTexture;
+import com.kentaki.trainspotter.client.render.gui.PhotoViewer;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -64,6 +65,8 @@ public class FinderHandler {
 		ClientRegistry.registerKeyBinding(TOGGLE_AFOPERATION_MODE_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_AF_MODE_KEY);
 		ClientRegistry.registerKeyBinding(TOGGLE_METERING_MODE_KEY);
+
+		ClientRegistry.registerKeyBinding(PhotoViewer.OPEN_VIEWER);
 	}
 
 	public static void fontInit() throws Exception {
