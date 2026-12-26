@@ -3,6 +3,7 @@ package com.kentaki.trainspotter.client.render.gui;
 import com.trainspotter.trainspotter.Tags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.settings.KeyBinding;
@@ -95,9 +96,36 @@ public class PhotoViewer extends GuiScreen {
 		} else if (keyCode == Keyboard.KEY_RIGHT && index < files.size() - 1) {
 			index++;
 			loadPhoto();
-		} else {
+		}else if(keyCode == Keyboard.KEY_DELETE && !files.isEmpty()) {
+			GuiYesNo confirmGui = new GuiYesNo(
+				this, "画像を削除しますか?", files.get(index).getName(), index
+			);
+			mc.displayGuiScreen(confirmGui);
+		}
+		else {
 			super.keyTyped(typedChar, keyCode);
 		}
+	}
+
+	@Override
+	public void confirmClicked(boolean result, int id) {
+		if (result) {
+			File file = files.get(id);
+
+			if (file.delete()) {
+				files.remove(id);
+
+				if (files.isEmpty()) {
+					release();
+				} else {
+					if (index >= files.size()) {
+						index = files.size() - 1;
+					}
+				}
+			}
+		}
+
+		mc.displayGuiScreen(this);
 	}
 
 	@Override
@@ -151,6 +179,12 @@ public class PhotoViewer extends GuiScreen {
 		if (loading) {
 			drawRect(x, y, x + w, y + h, 0xFF000000);
 			drawCenteredString(fontRenderer, "読み込み中", x + w / 2, y + h / 2, 0xFFFFFF);
+			return;
+		}
+
+		if(!loaded){
+			drawRect(x, y, x + w, y + h, 0xFF000000);
+			drawCenteredString(fontRenderer, "画像がありません", x + w / 2, y + h / 2, 0xFFFFFF);
 			return;
 		}
 
