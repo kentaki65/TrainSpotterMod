@@ -17,13 +17,15 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;
+import java.io.OutputStream;
 import java.nio.IntBuffer;
+import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -49,6 +51,20 @@ public class Shutter {
 
 	//上限30秒 下限1フレーム
 	private static long blackoutUntil = 0;
+
+	public static class ShotInfo {
+		private final String shutterSpeed;
+		private final String aperture;
+		private final String iso;
+		private final String focalLength;
+
+		public ShotInfo(){
+			this.shutterSpeed = getCurrentSSValue();
+			this.aperture = String.valueOf(getCurrentApertureValue());
+			this.iso = String.valueOf(getCurrentIsoValue());
+			this.focalLength = String.valueOf(getCurrentFocalLength());
+		}
+	}
 
 	private static void shoot() {
 		//次フレームにキャプチャーするためのフラグを立て、GUIを隠す
@@ -88,14 +104,15 @@ public class Shutter {
 		);
 
 		String fileName = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss.SSS").format(new Date()) + ".jpg";
+		ShotInfo info = new ShotInfo();
 
 		PENDING_COUNTER.incrementAndGet();
-		saveImage(displayWidth, displayHeight, size, fileName, pixels);
+		saveImage(displayWidth, displayHeight, size, fileName, pixels, info);
 	}
 
 	private static void saveImage(
 		int displayWidth, int displayHeight, int size,
-		String fileName, IntBuffer pixels
+		String fileName, IntBuffer pixels, ShotInfo info
 	) {
 		int iso = getCurrentIsoValue();
 		EXECUTOR.execute(() -> {
@@ -121,6 +138,15 @@ public class Shutter {
 					dir.mkdirs();
 				}
 
+				String base = fileName.substring(0, fileName.lastIndexOf('.'));
+
+				File infoFile = new File(dir, base + ".properties");
+				Properties props = new Properties();
+				props.setProperty("ss", info.shutterSpeed);
+				props.setProperty("aperture", info.aperture);
+				props.setProperty("iso", info.iso);
+				props.setProperty("focal_length", info.focalLength);
+
 				File out = new File(dir, fileName);
 
 				ImageWriter writer = ImageIO.getImageWritersByFormatName("jpg").next();
@@ -128,6 +154,10 @@ public class Shutter {
 
 				param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
 				param.setCompressionQuality(0.92F);
+
+				try (OutputStream infoout = Files.newOutputStream(infoFile.toPath())) {
+					props.store(infoout, "shot info");
+				}
 
 				try(ImageOutputStream stream = ImageIO.createImageOutputStream(out)){
 					writer.setOutput(stream);
