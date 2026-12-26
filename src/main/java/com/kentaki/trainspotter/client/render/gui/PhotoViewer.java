@@ -18,10 +18,10 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
@@ -42,6 +42,7 @@ public class PhotoViewer extends GuiScreen {
 	private int imageWidth;
 	private int imageHeight;
 	private int requestId;
+	private String shotText;
 
 	private static final ResourceLocation location = new ResourceLocation(Tags.MOD_ID, "photo_viewer");
 
@@ -52,6 +53,37 @@ public class PhotoViewer extends GuiScreen {
 		}
 	}
 
+	private File getInfoFile(File photo){
+		String base = photo.getName().substring(0, photo.getName().lastIndexOf('.'));
+		return new File(photo.getParentFile(), base + ".properties");
+	}
+
+	private String readShotText(File photo) {
+		if (!photo.exists()) return null;
+
+		Properties prop = new Properties();
+		File propFile = getInfoFile(photo);
+		String ss, aperture, iso, focalLength;
+
+		try {
+			try (InputStream in = Files.newInputStream(propFile.toPath())) {
+				prop.load(in);
+				ss = prop.getProperty("ss", "-");
+				aperture = prop.getProperty("aperture", "-");
+				iso = prop.getProperty("iso", "-");
+				focalLength = prop.getProperty("focal_length", "-");
+
+				//丸める
+				focalLength = String.valueOf(Math.round(Double.parseDouble(focalLength)));
+			}
+
+			return ss + "  F" + aperture + "  ISO" + iso + "  " + focalLength + "mm";
+		} catch (IOException | NumberFormatException e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
+
 	private void loadPhoto() {
 		release();
 		requestId++;
@@ -59,23 +91,36 @@ public class PhotoViewer extends GuiScreen {
 		int prevRequestId = requestId;
 
 		loading = true;
+		shotText = null;
+
 		File photo = files.get(index);
 
 		EXECUTOR.execute(() -> {
 			try {
 				BufferedImage image = ImageIO.read(photo);
-				if (image == null) return;
+				if (image == null) {
+					loading = false;
+					return;
+				}
+
+				String text = readShotText(photo);
 
 				mc.addScheduledTask(() -> {
-					if (prevRequestId != requestId) return;
+					if (prevRequestId != requestId) {
+						loading = false;
+						return;
+					}
 
 					loading = false;
+					shotText = text;
+
 					imageWidth = image.getWidth();
 					imageHeight = image.getHeight();
 
 					loaded = mc.getTextureManager().loadTexture(location, new DynamicTexture(image));
 				});
 			} catch (IOException e) {
+				loading = false;
 				e.printStackTrace();
 			}
 		});
@@ -96,13 +141,10 @@ public class PhotoViewer extends GuiScreen {
 		} else if (keyCode == Keyboard.KEY_RIGHT && index < files.size() - 1) {
 			index++;
 			loadPhoto();
-		}else if(keyCode == Keyboard.KEY_DELETE && !files.isEmpty()) {
-			GuiYesNo confirmGui = new GuiYesNo(
-				this, "画像を削除しますか?", files.get(index).getName(), index
-			);
+		} else if (keyCode == Keyboard.KEY_DELETE && !files.isEmpty()) {
+			GuiYesNo confirmGui = new GuiYesNo(this, "画像を削除しますか?", files.get(index).getName(), index);
 			mc.displayGuiScreen(confirmGui);
-		}
-		else {
+		} else {
 			super.keyTyped(typedChar, keyCode);
 		}
 	}
@@ -114,6 +156,7 @@ public class PhotoViewer extends GuiScreen {
 
 			if (file.delete()) {
 				files.remove(id);
+				getInfoFile(file).delete();
 
 				if (files.isEmpty()) {
 					release();
@@ -164,6 +207,16 @@ public class PhotoViewer extends GuiScreen {
 		drawString(fontRenderer, text, bgX + padding, bgY + padding, 0xFFFFFF);
 	}
 
+	private void drawPictureInfos(int x, int y, int w, int h) {
+		String info = shotText;
+		if(info == null) {
+			info = "情報がありません";
+		}
+
+		int padding = 8;
+		drawString(fontRenderer, info, x + padding, y + h - fontRenderer.FONT_HEIGHT - padding, 0xFFFFFF);
+	}
+
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		drawDefaultBackground();
@@ -182,7 +235,7 @@ public class PhotoViewer extends GuiScreen {
 			return;
 		}
 
-		if(!loaded){
+		if (!loaded) {
 			drawRect(x, y, x + w, y + h, 0xFF000000);
 			drawCenteredString(fontRenderer, "画像がありません", x + w / 2, y + h / 2, 0xFFFFFF);
 			return;
@@ -193,6 +246,7 @@ public class PhotoViewer extends GuiScreen {
 		drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, h, w, h);
 
 		drawIndex(x, y, w);
+		drawPictureInfos(x, y, w, h);
 	}
 
 	@Override
