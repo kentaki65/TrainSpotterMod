@@ -21,20 +21,26 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public class PhotoViewer extends GuiScreen {
 	//finderHandlerのほうで初期化
 	private static final Minecraft mc = Minecraft.getMinecraft();
+	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 	public static final KeyBinding OPEN_VIEWER = new KeyBinding("open photo viewer", Keyboard.KEY_M, Tags.MOD_NAME);
 
 	private List<File> files = new ArrayList<>();
+
+	private boolean loading = false;
 	private boolean loaded = false;
 
 	private int index = -1;
 	private int imageWidth;
 	private int imageHeight;
+	private int requestId;
 
 	private static final ResourceLocation location = new ResourceLocation(Tags.MOD_ID, "photo_viewer");
 
@@ -47,19 +53,31 @@ public class PhotoViewer extends GuiScreen {
 
 	private void loadPhoto() {
 		release();
+		requestId++;
+
+		int prevRequestId = requestId;
+
+		loading = true;
 		File photo = files.get(index);
 
-		try {
-			BufferedImage image = ImageIO.read(photo);
-			if(image == null) return;
-			
-			imageWidth = image.getWidth();
-			imageHeight = image.getHeight();
+		EXECUTOR.execute(() -> {
+			try {
+				BufferedImage image = ImageIO.read(photo);
+				if (image == null) return;
 
-			loaded = mc.getTextureManager().loadTexture(location, new DynamicTexture(image));
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+				mc.addScheduledTask(() -> {
+					if (prevRequestId != requestId) return;
+
+					loading = false;
+					imageWidth = image.getWidth();
+					imageHeight = image.getHeight();
+
+					loaded = mc.getTextureManager().loadTexture(location, new DynamicTexture(image));
+				});
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		});
 	}
 
 	@SubscribeEvent
@@ -87,15 +105,9 @@ public class PhotoViewer extends GuiScreen {
 		File dir = new File(mc.gameDir, "camera");
 		if (!dir.exists()) return;
 
-		if (loaded) {
-			mc.getTextureManager().deleteTexture(location);
-			loaded = false;
-		}
+		release();
 
-		List<File> photos = Arrays.stream(dir.listFiles())
-			.filter(v -> v.getName().endsWith(".png") || v.getName().endsWith(".jpg"))
-			.sorted(Comparator.comparing(File::getName))
-			.collect(Collectors.toList());
+		List<File> photos = Arrays.stream(dir.listFiles()).filter(v -> v.getName().endsWith(".png") || v.getName().endsWith(".jpg")).sorted(Comparator.comparing(File::getName)).collect(Collectors.toList());
 
 		if (photos.isEmpty()) return;
 
@@ -107,14 +119,26 @@ public class PhotoViewer extends GuiScreen {
 		loadPhoto();
 	}
 
+	private void drawIndex(int x, int y, int w) {
+		String text = index + 1 + "/" + files.size();
+
+		int padding = 5;
+		int textWidth = fontRenderer.getStringWidth(text);
+		int textHeight = fontRenderer.FONT_HEIGHT;
+
+		int bgWidth = textWidth + padding * 2;
+		int bgHeight = textHeight + padding * 2;
+
+		int bgX = x + w - bgWidth - 8;
+		int bgY = y + 8;
+
+		drawRect(bgX, bgY, bgX + bgWidth, bgY + bgHeight, 0x99000000);
+		drawString(fontRenderer, text, bgX + padding, bgY + padding, 0xFFFFFF);
+	}
+
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		drawDefaultBackground();
-
-		if (location == null) {
-			drawCenteredString(fontRenderer, "画像がありません", this.width / 2, this.height / 2, 0xFFFFFF);
-			return;
-		}
 
 		float scale = Math.min((float) this.width / imageWidth, (float) this.height / imageHeight) * 0.9F;
 
@@ -124,15 +148,22 @@ public class PhotoViewer extends GuiScreen {
 		int x = (int) ((this.width - w) / 2.0);
 		int y = (int) ((this.height - h) / 2.0);
 
+		if (loading) {
+			drawRect(x, y, x + w, y + h, 0xFF000000);
+			drawCenteredString(fontRenderer, "読み込み中", x + w / 2, y + h / 2, 0xFFFFFF);
+			return;
+		}
+
 		GlStateManager.color(1, 1, 1, 1);
 		mc.getTextureManager().bindTexture(location);
 		drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, h, w, h);
+
+		drawIndex(x, y, w);
 	}
 
 	@Override
 	public void onGuiClosed() {
-		if (location != null) {
-			mc.getTextureManager().deleteTexture(location);
-		}
+		requestId++;
+		release();
 	}
 }
