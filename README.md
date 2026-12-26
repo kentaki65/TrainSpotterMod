@@ -13,7 +13,6 @@
 - Minecraft Forge 14.23.5.2859 [(ダウンロード)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
 - OptiFine_1.12.2_HD_U_G5 [(ダウンロード)](https://optifine.net/adloadx?f=OptiFine_1.12.2_HD_U_G5.jar&x=b679)
 
-
 ## 【機能】
 
 - 絞り/シャッタースピード/ISO
@@ -41,18 +40,15 @@
 | 測距モード変更   | Gキー            |
 | AFモード変更   | Hキー            |
 | AFフレーム移動  | 矢印キー           |
+| 写真確認      | Mキー            |
+| 写真削除      | Deleteキー       |
 
 - 他のMODなどとキーの割り当てが被る場合は、設定 → 操作設定から変えれます
 
 ## 【保存先】
 
 - modsフォルダと同じ階層にcameraフォルダを作成され、そこに保存されます
-- ファイル名は`yyyy-MM-dd_HH.mm.ss.SSS.png`です
-
-## 【既知の不具合】
-
-- 気まぐれクラッシュ
-
+- ファイル名は`yyyy-MM-dd_HH.mm.ss.SSS.jpg`です
 
 ## 【素材】
 
